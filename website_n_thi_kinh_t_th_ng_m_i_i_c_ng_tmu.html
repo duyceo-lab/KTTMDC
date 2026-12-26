@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn thi Kinh tế Thương mại Đại cương | TMU</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            navy: {
+              DEFAULT: '#0f2744',
+              800: '#0b1e36',
+              700: '#16365e',
+              600: '#1e467a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background-color: #f1f5f9; color: #0f172a; }
+    /* Flashcard 3D Flip */
+    .perspective { perspective: 1000px; }
+    .flip-card-inner {
+      position: relative; width: 100%; height: 100%;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+    .flip-card-front, .flip-card-back {
+      position: absolute; width: 100%; height: 100%;
+      -webkit-backface-visibility: hidden; backface-visibility: hidden;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      padding: 1.5rem; border-radius: 1rem;
+    }
+    .flip-card-back { transform: rotateY(180deg); }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .nav-item.active { background-color: #2563eb; color: #ffffff; box-shadow: 0 4px 12px rgba(37,99,235,0.35); }
+    .toast-enter { animation: slideIn 0.25s ease-out; }
+    @keyframes slideIn { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex flex-col md:flex-row">
+
+  <!-- MOBILE OVERLAY -->
+  <div id="sidebarOverlay" class="fixed inset-0 bg-slate-900/50 z-30 hidden md:hidden" onclick="toggleSidebar(false)"></div>
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="fixed md:sticky top-0 left-0 z-40 h-screen w-72 bg-navy text-slate-200 flex flex-col transition-transform duration-300 -translate-x-full md:translate-x-0 shrink-0 shadow-xl">
+    <!-- Brand -->
+    <div class="p-5 border-b border-white/10 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center font-extrabold text-white text-sm shadow">TMU</div>
+        <div>
+          <div class="font-bold text-white text-sm leading-tight">KTTMDC Master</div>
+          <div class="text-[11px] text-slate-300">Khoa Kinh tế • QLKT</div>
+        </div>
+      </div>
+      <button class="md:hidden text-slate-300 hover:text-white p-1" onclick="toggleSidebar(false)" aria-label="Đóng menu">✕</button>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="sidebarNav" class="flex-1 overflow-y-auto p-3 space-y-1 text-sm">
+      <button data-page="dashboard" class="nav-item active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition hover:bg-white/10 text-left">
+        <span>🏠</span><span>1. Tổng quan học phần</span>
+      </button>
+      <button data-page="knowledge" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition hover:bg-white/10 text-left">
+        <span>📚</span><span>2. Tài liệu & Kiến thức</span>
+      </button>
+      <button data-page="group1" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition hover:bg-white/10 text-left">
+        <span>✅</span><span>3. Nhóm 1: Trắc nghiệm & Đ/S</span>
+      </button>
+      <button data-page="group2" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition hover:bg-white/10 text-left">
+        <span>✍️</span><span>4. Nhóm 2: Tự luận (10 CĐ)</span>
+      </button>
+      <button data-page="hot" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium transition hover:bg-white/10 text-left">
+        <span class="flex items-center gap-3"><span>🔥</span><span>5. Đề tủ – Trọng tâm</span></span>
+        <span class="text-[10px] font-bold bg-orange-500 text-white px-2 py-0.5 rounded-full">HOT</span>
+      </button>
+      <button data-page="predict" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition hover:bg-white/10 text-left">
+        <span>🎯</span><span>6. Dự đoán đề thi</span>
+      </button>
+      <button data-page="mock" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition hover:bg-white/10 text-left">
+        <span>⏱️</span><span>7. Thi thử (20+ mã đề)</span>
+      </button>
+      <button data-page="assistant" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition hover:bg-white/10 text-left">
+        <span>🧠</span><span>8. Trợ lý học tập</span>
+      </button>
+      <button data-page="progress" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition hover:bg-white/10 text-left">
+        <span>📊</span><span>9. Tiến độ học tập</span>
+      </button>
+    </nav>
+
+    <!-- Sidebar Footer -->
+    <div class="p-4 border-t border-white/10 text-xs text-slate-400">
+      <div class="font-semibold text-slate-200 mb-1">Trường Đại học Thương mại</div>
+      <div>Dữ liệu bám sát Giáo trình & Slide KTTMDC – Bộ môn Quản lý kinh tế.</div>
+    </div>
+  </aside>
+
+  <!-- MAIN WRAPPER -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- HEADER -->
+    <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 md:px-6 py-3 flex flex-wrap items-center gap-3 justify-between">
+      <div class="flex items-center gap-3">
+        <button class="md:hidden p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy font-bold" onclick="toggleSidebar(true)" aria-label="Mở menu">☰</button>
+        <div>
+          <h1 class="text-sm md:text-base font-extrabold text-navy leading-tight">KINH TẾ THƯƠNG MẠI ĐẠI CƯƠNG</h1>
+          <p class="text-[11px] text-slate-500 hidden sm:block">Hệ thống ôn thi tương tác • Đại học Thương mại (TMU)</p>
+        </div>
+      </div>
+
+      <!-- Global Search -->
+      <div class="flex-1 max-w-md min-w-[180px] relative">
+        <input id="globalSearch" type="text" placeholder="Tìm nhanh từ khóa (VD: GATS, quỹ mua, dự trữ...)" class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <span class="absolute left-3 top-2.5 text-slate-400 text-sm">🔍</span>
+        <div id="searchResults" class="hidden absolute top-full left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl max-h-80 overflow-y-auto z-50 divide-y divide-slate-100"></div>
+      </div>
+
+      <!-- Overall Progress Pill -->
+      <div class="hidden lg:flex items-center gap-3 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl">
+        <div class="text-right">
+          <div class="text-[11px] text-slate-500 font-medium">Tiến độ tổng thể</div>
+          <div id="headerProgressText" class="text-xs font-bold text-navy">0%</div>
+        </div>
+        <div class="w-24 h-2 bg-slate-200 rounded-full overflow-hidden">
+          <div id="headerProgressBar" class="h-full bg-blue-600 rounded-full transition-all duration-500" style="width:0%"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT AREA -->
+    <main id="appContent" class="flex-1 p-4 md:p-6 max-w-7xl w-full mx-auto space-y-6"></main>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- MODAL CONTAINER -->
+  <div id="modalOverlay" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-navy text-white">
+        <h3 id="modalTitle" class="font-bold text-base">Chi tiết</h3>
+        <button onclick="closeModal()" class="text-slate-300 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div id="modalBody" class="p-5 overflow-y-auto text-sm leading-relaxed space-y-3"></div>
+    </div>
+  </div>
+
+<script>
+/* =========================================================================
+   1. STATE & LOCALSTORAGE
+   ========================================================================= */
+const STORAGE_KEY = 'tmu_kttmdc_state_v1';
+const defaultState = {
+  learnedEssays: [],       // array of essay ids 1..10
+  learnedHot: [],          // array of hot ids
+  g1Answers: {},           // { qId: { selected, correct } }
+  flashcardStatus: {},     // { fId: 'known' | 'unknown' }
+  customNotes: [],         // { id, type, title, content, createdAt }
+  essayDrafts: {}          // { essayId: text }
+};
+
+let state = (() => {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? { ...defaultState, ...JSON.parse(saved) } : { ...defaultState };
+  } catch (e) {
+    return { ...defaultState };
+  }
+})();
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+  updateHeaderProgress();
+}
+
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toastContainer');
+  const el = document.createElement('div');
+  const colors = type === 'success' ? 'bg-emerald-600' : type === 'warn' ? 'bg-orange-600' : 'bg-navy';
+  el.className = `toast-enter pointer-events-auto ${colors} text-white px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2`;
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+}
+
+function openModal(title, html) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('modalOverlay').classList.remove('hidden');
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.add('hidden');
+}
+document.getElementById('modalOverlay').addEventListener('click', (e) => {
+  if (e.target.id === 'modalOverlay') closeModal();
+});
+
+function toggleSidebar(open) {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebarOverlay');
+  if (open) { sb.classList.remove('-translate-x-full'); ov.classList.remove('hidden'); }
+  else { sb.classList.add('-translate-x-full'); ov.classList.add('hidden'); }
+}
+
+/* =========================================================================
+   2. DATA: NGÂN HÀNG CÂU HỎI NHÓM 1 (26 TRẮC NGHIỆM + 16 ĐÚNG/SAI)
+   ========================================================================= */
+const GROUP1_QUESTIONS = [
+  // TRẮC NGHIỆM (MCQ)
+  { id: 'mc1', type: 'mcq', level: 'easy', chapter: 'Chương 2', hot: true,
+    q: 'Theo giáo trình KTTMDC (TMU), thương mại được nghiên cứu dưới mấy góc độ tiếp cận cơ bản?',
+    options: ['2 góc độ', '3 góc độ', '4 góc độ', '5 góc độ'], ans: 1,
+    exp: 'Thương mại được nghiên cứu dưới 3 góc độ: (1) Một hoạt động kinh tế, (2) Một khâu của quá trình tái sản xuất xã hội, và (3) Một ngành kinh tế độc lập trong cơ cấu ngành của nền kinh tế quốc dân.' },
+  { id: 'mc2', type: 'mcq', level: 'easy', chapter: 'Chương 2', hot: false,
+    q: 'Các nấc thang phát triển từ thấp đến cao của trao đổi là:',
+    options: ['Lưu thông hàng hóa → Trao đổi trực tiếp → Thương mại', 'Trao đổi hàng hóa trực tiếp → Lưu thông hàng hóa → Thương mại', 'Thương mại → Trao đổi trực tiếp → Lưu thông hàng hóa', 'Trao đổi hàng hóa trực tiếp → Thương mại → Lưu thông hàng hóa'], ans: 1,
+    exp: 'Ba nấc thang phát triển theo trình tự: trao đổi hàng hóa trực tiếp → lưu thông hàng hóa → thương mại. Lưu thông phủ định trao đổi trực tiếp, còn thương mại làm cho lưu thông phát triển ở trình độ cao hơn.' },
+  { id: 'mc3', type: 'mcq', level: 'medium', chapter: 'Chương 2', hot: true,
+    q: 'Trong mọi hình thái kinh tế - xã hội còn tồn tại sản xuất và lưu thông hàng hóa, chức năng chung của thương mại là:',
+    options: ['Sản xuất ra của cải vật chất cho xã hội', 'Thực hiện lưu thông hàng hóa và cung ứng dịch vụ thông qua mua bán bằng tiền', 'Điều tiết vĩ mô nền kinh tế thay Nhà nước', 'Phân phối lại thu nhập quốc dân qua thuế'], ans: 1,
+    exp: 'Đây là chức năng chung cốt lõi của thương mại theo giáo trình KTTMDC (Chương 2).' },
+  { id: 'mc4', type: 'mcq', level: 'medium', chapter: 'Chương 2', hot: true,
+    q: 'Phạm trù nào sau đây mang tính khách quan và phạm trù nào mang tính chủ quan?',
+    options: ['Chức năng mang tính chủ quan; Nhiệm vụ mang tính khách quan', 'Cả hai đều mang tính chủ quan', 'Chức năng mang tính khách quan; Nhiệm vụ mang tính chủ quan', 'Cả hai đều mang tính khách quan'], ans: 2,
+    exp: 'Chức năng của ngành thương mại là phạm trù khách quan (phân biệt TM với các ngành khác), còn nhiệm vụ là phạm trù chủ quan, thay đổi tùy theo từng giai đoạn lịch sử.' },
+  { id: 'mc5', type: 'mcq', level: 'medium', chapter: 'Chương 2', hot: false,
+    q: 'Hai nhóm chức năng cụ thể của thương mại hàng hóa là:',
+    options: ['Chức năng sản xuất và chức năng tiêu dùng', 'Chức năng thay đổi hình thái giá trị và chức năng phân phối hàng hóa', 'Chức năng dự trữ và chức năng định giá', 'Chức năng xuất khẩu và chức năng nhập khẩu'], ans: 1,
+    exp: 'TMHH gồm: (1) Chức năng thay đổi hình thái giá trị (không mang tính sản xuất) và (2) Chức năng phân phối hàng hóa (mang tính sản xuất trong lưu thông).' },
+  { id: 'mc6', type: 'mcq', level: 'hard', chapter: 'Chương 2', hot: false,
+    q: 'Hoạt động nào sau đây thuộc chức năng thay đổi hình thái giá trị (không mang tính sản xuất) của TMHH?',
+    options: ['Vận chuyển hàng hóa từ nhà máy đến kho', 'Phân loại, đóng gói, bao bì sản phẩm', 'Hoạt động mua bán, quảng cáo, kế toán', 'Bảo quản hàng hóa trong kho lạnh'], ans: 2,
+    exp: 'Hoạt động thay đổi hình thái giá trị gồm mua bán, quảng cáo, kế toán…; còn vận chuyển, đóng gói, dự trữ thuộc chức năng phân phối (tiếp tục sản xuất trong lưu thông).' },
+  { id: 'mc7', type: 'mcq', level: 'easy', chapter: 'Chương 2', hot: true,
+    q: 'Theo phân loại của WTO, lĩnh vực dịch vụ được chia thành:',
+    options: ['10 ngành và 120 phân ngành', '12 ngành và 155 phân ngành', '15 ngành và 150 phân ngành', '8 ngành và 100 phân ngành'], ans: 1,
+    exp: 'Theo phân loại của Tổ chức Thương mại Thế giới (WTO), lĩnh vực dịch vụ gồm 12 ngành và 155 phân ngành khác nhau.' },
+  { id: 'mc8', type: 'mcq', level: 'medium', chapter: 'Chương 3', hot: false,
+    q: 'Theo giáo trình KTTMDC, tính đến năm 2022, tỷ lệ đóng góp của các ngành dịch vụ vào GDP ở Việt Nam đạt khoảng:',
+    options: ['25,10%', '41,33%', '55,40%', '72,50%'], ans: 1,
+    exp: 'Theo giáo trình KTTMDC (Chương 3): ở Mỹ và châu Âu là 70–80% GDP, còn ở Việt Nam (tính đến 2022) đạt khoảng 41,33%.' },
+  { id: 'mc9', type: 'mcq', level: 'medium', chapter: 'Chương 3', hot: true,
+    q: 'Văn bản pháp lý nào được đề cập trong Case Study Chương 3 nhằm siết chặt việc nhập khẩu phế liệu (nhựa, giấy…) từ nước ngoài?',
+    options: ['Luật Thương mại 2005', 'Luật Bảo vệ Môi trường 2020', 'Luật Hải quan 2014', 'Luật Quản lý ngoại thương 2017'], ans: 1,
+    exp: 'Case Study Chương 3 nêu rõ Luật Bảo vệ Môi trường năm 2020 quy định cụ thể về bảo vệ môi trường trong nhập khẩu phế liệu làm nguyên liệu sản xuất.' },
+  { id: 'mc10', type: 'mcq', level: 'easy', chapter: 'Chương 3', hot: false,
+    q: 'Định chế riêng của WTO điều tiết lĩnh vực thương mại hàng hóa toàn cầu là:',
+    options: ['GATS', 'GATT', 'TRIPS', 'TBT'], ans: 1,
+    exp: 'GATT là Hiệp định chung về thuế quan và thương mại (cho hàng hóa), còn GATS là Hiệp định chung về thương mại dịch vụ.' },
+  { id: 'mc11', type: 'mcq', level: 'easy', chapter: 'Chương 4', hot: true,
+    q: 'Mối quan hệ giữa Nhu cầu có khả năng thanh toán, Quỹ mua và Sức mua hàng hóa là:',
+    options: ['Tỷ lệ nghịch với nhau', 'Tỷ lệ thuận với nhau', 'Không có mối quan hệ', 'Quỹ mua tỷ lệ thuận, sức mua tỷ lệ nghịch'], ans: 1,
+    exp: 'Giữa nhu cầu có khả năng thanh toán, quỹ mua và sức mua có quan hệ tỷ lệ thuận. Giá cả tỷ lệ nghịch với sức mua và nhu cầu có khả năng thanh toán.' },
+  { id: 'mc12', type: 'mcq', level: 'medium', chapter: 'Chương 4', hot: false,
+    q: 'Khi thu nhập của dân cư tăng lên, đối với hàng hóa thứ cấp (kém chất lượng), nhu cầu có khả năng thanh toán sẽ:',
+    options: ['Tăng mạnh', 'Giảm xuống', 'Không thay đổi', 'Tăng theo tỷ lệ thuận'], ans: 1,
+    exp: 'Với hàng hóa bình thường, thu nhập tăng làm tăng cầu; với hàng hóa mức kém (thứ cấp), thu nhập tăng làm giảm cầu.' },
+  { id: 'mc13', type: 'mcq', level: 'medium', chapter: 'Chương 4', hot: true,
+    q: 'Quỹ mua hàng hóa được hiểu là:',
+    options: ['Tổng giá trị hàng hóa tồn kho trong xã hội', 'Bộ phận thu nhập bằng tiền của dân cư và xã hội dùng để mua hàng hay thanh toán hàng hóa', 'Khối lượng hàng hóa thực tế người tiêu dùng nhận được', 'Tổng kim ngạch xuất nhập khẩu'], ans: 1,
+    exp: 'Khái niệm Quỹ mua trong Chương 4: bộ phận thu nhập bằng tiền dùng để mua hàng hoặc thanh toán hàng hóa.' },
+  { id: 'mc14', type: 'mcq', level: 'hard', chapter: 'Chương 4', hot: true,
+    q: 'Điểm khác biệt cốt lõi giữa Dự trữ hàng hóa (trong lưu thông) và Hàng tồn kho là:',
+    options: ['Dự trữ hàng hóa lớn hơn hàng tồn kho', 'Dự trữ hàng hóa chỉ có ở doanh nghiệp sản xuất', 'Hàng tồn kho bao gồm cả hàng bán chậm hoặc không bán được, còn dự trữ hàng hóa được hình thành chủ động phục vụ lưu thông', 'Dự trữ hàng hóa không bao giờ thay đổi'], ans: 2,
+    exp: 'Dự trữ trong lưu thông gồm toàn bộ hàng hóa đã kết thúc sản xuất, đang vận động trong lưu thông phục vụ tiêu dùng. Hàng tồn kho gồm cả hàng chờ bán (dự trữ) và hàng bán chậm/không bán được.' },
+  { id: 'mc15', type: 'mcq', level: 'easy', chapter: 'Chương 4', hot: false,
+    q: 'Chi phí lưu thông hàng hóa là biểu hiện bằng tiền của hao phí về:',
+    options: ['Chỉ lao động sống', 'Chỉ lao động vật hóa', 'Cả lao động sống và lao động vật hóa bỏ ra trong quá trình lưu thông', 'Chi phí sản xuất nguyên vật liệu'], ans: 2,
+    exp: 'Chi phí lưu thông = hao phí lao động sống (tiền công, bảo hiểm…) + hao phí lao động vật hóa (khấu hao phương tiện, kho hàng…).' },
+  { id: 'mc16', type: 'mcq', level: 'medium', chapter: 'Chương 4', hot: true,
+    q: 'Công thức tính Tỷ suất chi phí lưu thông hàng hóa là:',
+    options: ['(Tổng mức lưu chuyển HH / Tổng CPLT) × 100%', '(Tổng số tiền CPLT / Tổng trị giá lưu chuyển HH) × 100%', 'Tổng CPLT × Tổng trị giá lưu chuyển HH', '(Tổng CPLT - Lợi nhuận) × 100%'], ans: 1,
+    exp: 'Tỷ suất CPLT (%) = (Tổng số tiền chi phí lưu thông hàng hóa / Tổng trị giá hay tổng mức lưu chuyển hàng hóa) × 100%.' },
+  { id: 'mc17', type: 'mcq', level: 'hard', chapter: 'Chương 4', hot: false,
+    q: 'Khi chỉ số giá cả hàng hóa tăng lên (giả định các yếu tố khác không đổi), tỷ suất chi phí lưu thông hàng hóa sẽ:',
+    options: ['Tăng lên', 'Giảm xuống', 'Không đổi', 'Bằng 0'], ans: 1,
+    exp: 'Theo giáo trình Chương 4: chỉ số giá cả hàng hóa tăng làm mẫu số (tổng trị giá lưu chuyển HH) tăng → tỷ suất CPLT giảm xuống.' },
+  { id: 'mc18', type: 'mcq', level: 'medium', chapter: 'Chương 4', hot: false,
+    q: 'Chi phí quảng cáo, giao dịch mua bán hàng hóa thuộc nhóm chi phí lưu thông nào (theo tiêu chí gắn với chức năng TM)?',
+    options: ['Chi phí tiếp tục sản xuất trong lưu thông', 'Chi phí lưu thông thuần túy', 'Chi phí bất biến', 'Chi phí hao hụt'], ans: 1,
+    exp: 'Quảng cáo, mua bán thuộc chi phí lưu thông thuần túy; vận chuyển, đóng gói, bao bì thuộc chi phí tiếp tục sản xuất trong lưu thông.' },
+  { id: 'mc19', type: 'mcq', level: 'easy', chapter: 'Chương 4', hot: false,
+    q: 'Theo giáo trình KTTMDC, có bao nhiêu nhóm yếu tố chính ảnh hưởng đến nhu cầu có khả năng thanh toán?',
+    options: ['3 nhóm', '4 nhóm', '5 nhóm', '6 nhóm'], ans: 2,
+    exp: 'Có 5 nhóm: (1) Nhu cầu nói chung, (2) Thu nhập và hướng sử dụng thu nhập, (3) Sản xuất và cung ứng hàng hóa, (4) Giá cả, cạnh tranh, hạ tầng TM, (5) Chính sách điều tiết vĩ mô của Nhà nước.' },
+  { id: 'mc20', type: 'mcq', level: 'easy', chapter: 'Chương 5', hot: true,
+    q: 'Đặc điểm nổi bật nhất của dịch vụ khiến khách hàng không thể "thử trước khi mua" là:',
+    options: ['Tính hữu hình', 'Tính vô hình (không hiện hữu)', 'Tính đồng nhất cao', 'Có thể lưu kho dài hạn'], ans: 1,
+    exp: 'Tính vô hình khiến người tiêu dùng không thể nhận biết trực tiếp bằng giác quan trước khi mua (VD: không thể thử cắt tóc trước khi thuê).' },
+  { id: 'mc21', type: 'mcq', level: 'medium', chapter: 'Chương 5', hot: true,
+    q: 'Theo Hiệp định GATS (WTO), có bao nhiêu phương thức cung ứng trong thương mại dịch vụ?',
+    options: ['2 phương thức', '3 phương thức', '4 phương thức', '5 phương thức'], ans: 2,
+    exp: '4 phương thức GATS: (1) Cung cấp qua biên giới, (2) Tiêu dùng ở nước ngoài, (3) Hiện diện thương mại, (4) Hiện diện thể nhân.' },
+  { id: 'mc22', type: 'mcq', level: 'medium', chapter: 'Chương 5', hot: true,
+    q: 'Sinh viên Việt Nam sang Nhật Bản du học thuộc phương thức cung ứng dịch vụ nào theo GATS?',
+    options: ['Phương thức 1 – Qua biên giới', 'Phương thức 2 – Tiêu dùng ở nước ngoài', 'Phương thức 3 – Hiện diện thương mại', 'Phương thức 4 – Hiện diện thể nhân'], ans: 1,
+    exp: 'Người tiêu dùng dịch vụ (du học sinh) di chuyển ra nước ngoài để tiêu dùng dịch vụ giáo dục → Phương thức 2.' },
+  { id: 'mc23', type: 'mcq', level: 'hard', chapter: 'Chương 5', hot: false,
+    q: 'Ngân hàng nước ngoài mở chi nhánh tại Việt Nam để cung cấp dịch vụ tài chính thuộc phương thức nào?',
+    options: ['Phương thức 1 – Qua biên giới', 'Phương thức 2 – Tiêu dùng ở nước ngoài', 'Phương thức 3 – Hiện diện thương mại', 'Phương thức 4 – Hiện diện thể nhân'], ans: 2,
+    exp: 'Mở chi nhánh, công ty con, văn phòng đại diện tại nước sở tại là Phương thức 3 – Hiện diện thương mại.' },
+  { id: 'mc24', type: 'mcq', level: 'medium', chapter: 'Chương 5', hot: false,
+    q: 'Các rào cản trong thương mại dịch vụ thường có đặc điểm gì so với thương mại hàng hóa?',
+    options: ['Chủ yếu là thuế quan và hạn ngạch dễ định lượng', 'Chủ yếu là các rào cản vô hình (quy định, luật lệ, độc quyền)', 'Hoàn toàn không có rào cản', 'Dễ nhận biết và loại bỏ hơn TMHH'], ans: 1,
+    exp: 'Rào cản TMDV là vô hình (quy định pháp lý, giấy phép, độc quyền), khó nhận biết và định lượng hơn thuế quan/hạn ngạch trong TMHH.' },
+  { id: 'mc25', type: 'mcq', level: 'hard', chapter: 'Chương 5', hot: false,
+    q: 'Ví dụ trong giáo trình Chương 5 chỉ ra cơ cấu giá trị dịch vụ trong một sản phẩm hàng hóa trị giá 100 USD thường chiếm tới:',
+    options: ['20%', '40%', '60%', '85%'], ans: 2,
+    exp: '10 USD vận tải + 10 USD viễn thông + 10 USD quảng cáo + 30 USD dịch vụ liên quan sản xuất = 60% giá trị sản phẩm là dịch vụ.' },
+  { id: 'mc26', type: 'mcq', level: 'easy', chapter: 'Chương 4', hot: false,
+    q: 'Lý thuyết của nhà kinh tế học Ohlin nhấn mạnh tác động của thương mại quốc tế là:',
+    options: ['Làm gia tăng chênh lệch giá giữa các vùng', 'Có xu hướng cân bằng giá cả hàng hóa và các yếu tố sản xuất giữa các khu vực', 'Thay thế hoàn toàn sản xuất nội địa', 'Chỉ có lợi cho nước xuất khẩu'], ans: 1,
+    exp: 'Ohlin chỉ ra thương mại liên khu vực làm cân bằng giá cả hàng hóa và có xu hướng cân bằng giá cả các yếu tố sản xuất.' },
+
+  // ĐÚNG / SAI (TRUE / FALSE) — Chỉ chọn Đúng hoặc Sai, không bắt buộc giải thích
+  { id: 'tf1', type: 'tf', level: 'easy', chapter: 'Chương 2', hot: true,
+    q: 'Sự ra đời của thương mại đã phủ định hoàn toàn lưu thông hàng hóa.', ans: false,
+    exp: 'SAI. Lưu thông hàng hóa phủ định trao đổi trực tiếp, song thương mại ra đời không phủ định lưu thông mà làm cho lưu thông phát triển ở trình độ cao hơn.' },
+  { id: 'tf2', type: 'tf', level: 'easy', chapter: 'Chương 2', hot: true,
+    q: 'Chức năng của ngành thương mại là một phạm trù mang tính khách quan, còn nhiệm vụ là phạm trù mang tính chủ quan.', ans: true,
+    exp: 'ĐÚNG. Nhiệm vụ thay đổi theo từng giai đoạn lịch sử dựa trên chức năng và mục tiêu phát triển KT-XH.' },
+  { id: 'tf3', type: 'tf', level: 'medium', chapter: 'Chương 2', hot: false,
+    q: 'Trong thương mại dịch vụ, quá trình sản xuất, lưu thông và tiêu dùng dịch vụ thường diễn ra đồng thời ở cùng một không gian và thời gian.', ans: true,
+    exp: 'ĐÚNG. Đây là đặc thù nổi bật phân biệt TMDV với TMHH.' },
+  { id: 'tf4', type: 'tf', level: 'easy', chapter: 'Chương 2', hot: false,
+    q: 'Theo phân loại của WTO, lĩnh vực dịch vụ bao gồm 12 ngành và 155 phân ngành.', ans: true,
+    exp: 'ĐÚNG. Số liệu chuẩn trong giáo trình KTTMDC (Chương 2).' },
+  { id: 'tf5', type: 'tf', level: 'medium', chapter: 'Chương 3', hot: true,
+    q: 'Mọi tác động của thương mại đối với môi trường tự nhiên đều là tác động tiêu cực.', ans: false,
+    exp: 'SAI. Bên cạnh tác động tiêu cực (rác thải, ô nhiễm), thương mại phát triển còn góp phần lan tỏa công nghệ xanh, quy định thân thiện môi trường để bảo vệ môi trường.' },
+  { id: 'tf6', type: 'tf', level: 'medium', chapter: 'Chương 3', hot: false,
+    q: 'Thương mại có thể góp phần rút ngắn nhưng cũng có thể làm gia tăng khoảng cách phát triển kinh tế - xã hội giữa các vùng, các quốc gia.', ans: true,
+    exp: 'ĐÚNG. Tùy thuộc vào điều kiện phát triển và sự điều tiết vĩ mô của Nhà nước.' },
+  { id: 'tf7', type: 'tf', level: 'easy', chapter: 'Chương 4', hot: true,
+    q: 'Giữa nhu cầu có khả năng thanh toán, quỹ mua và sức mua hàng hóa có mối quan hệ tỷ lệ nghịch.', ans: false,
+    exp: 'SAI. Ba yếu tố này có mối quan hệ tỷ lệ thuận; chỉ có giá cả hàng hóa tỷ lệ nghịch với sức mua và nhu cầu có khả năng thanh toán.' },
+  { id: 'tf8', type: 'tf', level: 'medium', chapter: 'Chương 4', hot: true,
+    q: 'Khái niệm "dự trữ hàng hóa trong lưu thông" và "hàng tồn kho" là hoàn toàn đồng nhất.', ans: false,
+    exp: 'SAI. Dự trữ hàng hóa là hàng chủ động cần cho lưu thông; còn hàng tồn kho bao gồm cả hàng bán chậm hoặc không bán được.' },
+  { id: 'tf9', type: 'tf', level: 'easy', chapter: 'Chương 4', hot: false,
+    q: 'Không có dự trữ hàng hóa thì cũng không có lưu thông hàng hóa.', ans: true,
+    exp: 'ĐÚNG. Dự trữ trong lưu thông là điều kiện cần thiết để lưu thông diễn ra liên tục, thông suốt.' },
+  { id: 'tf10', type: 'tf', level: 'medium', chapter: 'Chương 4', hot: false,
+    q: 'Chi phí vận chuyển, đóng gói, bao bì hàng hóa là chi phí lưu thông thuần túy.', ans: false,
+    exp: 'SAI. Đây là chi phí tiếp tục sản xuất trong lưu thông. Chi phí lưu thông thuần túy gồm quảng cáo, mua bán…' },
+  { id: 'tf11', type: 'tf', level: 'hard', chapter: 'Chương 4', hot: true,
+    q: 'Quy mô hàng hóa lưu thông tăng làm tăng tổng số tiền chi phí lưu thông, nhưng nếu hợp lý vẫn có thể làm giảm tỷ suất chi phí lưu thông.', ans: true,
+    exp: 'ĐÚNG. Vì tốc độ tăng của tổng mức lưu chuyển HH có thể nhanh hơn tốc độ tăng chi phí.' },
+  { id: 'tf12', type: 'tf', level: 'easy', chapter: 'Chương 4', hot: false,
+    q: 'Trong thương mại hàng hóa, các chức năng sản xuất, tiêu dùng và trao đổi hàng hóa độc lập và tách rời nhau.', ans: true,
+    exp: 'ĐÚNG. Người sản xuất đảm nhiệm sản xuất, thương nhân đảm nhiệm trao đổi, người tiêu dùng đảm nhiệm tiêu dùng.' },
+  { id: 'tf13', type: 'tf', level: 'medium', chapter: 'Chương 5', hot: false,
+    q: 'Dịch vụ mang tính đồng nhất rất cao, có thể dễ dàng sản xuất hàng loạt giống hệt nhau về chất lượng.', ans: false,
+    exp: 'SAI. Dịch vụ có tính kém ổn định/không đồng nhất (VD: cùng một thợ cắt tóc nhưng mỗi lần cắt có thể khác nhau).' },
+  { id: 'tf14', type: 'tf', level: 'medium', chapter: 'Chương 5', hot: true,
+    q: 'Hiệp định GATS quy định thương mại dịch vụ có 4 phương thức cung ứng cơ bản.', ans: true,
+    exp: 'ĐÚNG. GATS chia làm 4 mode: Qua biên giới, Tiêu dùng ở nước ngoài, Hiện diện thương mại, Hiện diện thể nhân.' },
+  { id: 'tf15', type: 'tf', level: 'hard', chapter: 'Chương 5', hot: false,
+    q: 'Tự do hóa thương mại dịch vụ thường dễ thực hiện hơn thương mại hàng hóa vì chỉ cần cắt giảm thuế quan.', ans: false,
+    exp: 'SAI. Rào cản trong TMDV là vô hình (luật lệ, độc quyền) nên khó nhận biết, khó loại bỏ và đòi hỏi khuôn khổ pháp lý tốt.' },
+  { id: 'tf16', type: 'tf', level: 'medium', chapter: 'Chương 5', hot: false,
+    q: 'Thương mại dịch vụ giúp cải thiện cán cân thương mại của các nước đang phát triển thông qua du lịch và xuất khẩu lao động.', ans: true,
+    exp: 'ĐÚNG. Theo giáo trình Chương 5, đây là lợi thế so sánh của các nước đang phát triển.' }
+];
+
+/* =========================================================================
+   3. DATA: 10 CHỦ ĐỀ TỰ LUẬN (NHÓM 2)
+   ========================================================================= */
+const ESSAY_TOPICS = [
+  {
+    id: 1, title: 'Chức năng của thương mại (chung, cụ thể của TMHH, đặc thù trong TMDV)',
+    chapter: 'Chương 2', priority: 'high', hotRank: 1,
+    hotReason: 'Đây là câu nền tảng xuất hiện xuyên suốt Chương 2 và câu hỏi ôn tập chính thức của giảng viên (Câu 4 slide Chương 2).',
+    keywords: ['lưu thông', 'tiền', 'hoạt động kinh tế', 'tái sản xuất', 'ngành kinh tế', 'khách quan', 'chủ quan', 'thay đổi hình thái giá trị', 'phân phối', 'đồng thời', 'vô hình'],
+    concept: 'Chức năng của ngành thương mại là phạm trù khách quan phản ánh đặc trưng cơ bản giúp phân biệt ngành thương mại với các ngành kinh tế khác. Cần phân biệt với "nhiệm vụ" (phạm trù chủ quan, thay đổi theo từng giai đoạn lịch sử).',
+    analysis: [
+      '<strong>1. Chức năng chung:</strong> Trong mọi hình thái KT-XH còn sản xuất và lưu thông hàng hóa, chức năng chung của TM là thực hiện lưu thông hàng hóa và cung ứng dịch vụ thông qua mua bán bằng tiền.',
+      '<strong>2. Theo 3 góc độ tiếp cận:</strong> (a) Hoạt động kinh tế: mua bán, cung ứng HH & DV bằng tiền; (b) Khâu tái sản xuất: cầu nối giữa sản xuất và tiêu dùng; (c) Ngành kinh tế độc lập: tổ chức lưu thông HH và cung ứng DV với chi phí thấp nhất.',
+      '<strong>3. Chức năng cụ thể của TMHH:</strong> Gồm 2 nhóm: (i) Thay đổi hình thái giá trị (không mang tính sản xuất: mua bán, quảng cáo, kế toán); (ii) Phân phối hàng hóa (mang tính sản xuất trong lưu thông: vận chuyển, dự trữ, phân loại, đóng gói).',
+      '<strong>4. Đặc thù chức năng trong TMDV:</strong> Do dịch vụ vô hình nên quá trình sản xuất, lưu thông và tổ chức tiêu dùng thường diễn ra đồng thời tại cùng không gian và thời gian.'
+    ],
+    nature: 'Thương mại vừa mang bản chất trao đổi mua bán (chuyển quyền sở hữu đối với hàng hóa), vừa là cầu nối lưu thông giữa sản xuất và tiêu dùng nhằm sinh lợi.',
+    example: 'Trong TMHH: Mua áo từ nhà máy may, vận chuyển, đóng gói, bán tại cửa hàng bán lẻ (tách rời sản xuất – trao đổi – tiêu dùng). Trong TMDV: Khám bệnh hoặc cắt tóc (diễn ra đồng thời).',
+    vietnam: 'Các sàn TMĐT (Shopee, Lazada) và hệ thống bán lẻ hiện đại (WinMart, Bách Hóa Xanh) ở Việt Nam giúp thực hiện tốt chức năng cầu nối và giảm chi phí lưu thông xã hội.',
+    remember: ['Chức năng = Khách quan | Nhiệm vụ = Chủ quan.', '3 góc độ tiếp cận TM.', '2 nhóm chức năng TMHH: thay đổi hình thái giá trị & phân phối.', 'TMDV: SX – LT – TD diễn ra đồng thời.'],
+    outline: ['I. Mở bài: Nêu vị trí của TM và khái niệm chức năng TM.', 'II. Thân bài: (1) Chức năng chung & theo 3 góc độ; (2) 2 chức năng cụ thể của TMHH; (3) Đặc thù chức năng TMDV.', 'III. Kết bài: Ý nghĩa nhận thức chức năng TM trong thực tiễn.'],
+    sample: 'Trong nền kinh tế thị trường, thương mại giữ vai trò trung tâm kết nối sản xuất với tiêu dùng. Chức năng chung của thương mại là thực hiện lưu thông hàng hóa và cung ứng dịch vụ thông qua mua bán bằng tiền. Xét dưới ba góc độ tiếp cận: là một hoạt động kinh tế, thương mại thực hiện mua bán bằng tiền; là một khâu của tái sản xuất xã hội, thương mại làm cầu nối giữa sản xuất và tiêu dùng; là một ngành kinh tế độc lập, thương mại tổ chức lưu thông và cung ứng dịch vụ với chi phí thấp nhất. Đối với thương mại hàng hóa, chức năng cụ thể gồm chức năng thay đổi hình thái giá trị (mua bán, quảng cáo, kế toán) và chức năng phân phối hàng hóa (vận chuyển, bảo quản, phân loại, đóng gói – tiếp tục quá trình sản xuất trong lưu thông). Ngược lại, trong thương mại dịch vụ, do đặc tính vô hình và không thể lưu kho, các chức năng sản xuất, lưu thông và tiêu dùng thường diễn ra đồng thời trong cùng một không gian và thời gian.',
+    mistakes: ['Nhầm lẫn giữa "chức năng" và "nhiệm vụ".', 'Không nêu đủ 3 góc độ tiếp cận.', 'Bỏ sót tính "đồng thời" của TMDV.'],
+    examQ: ['Phân tích chức năng chung và chức năng cụ thể của TMHH?', 'Nêu biểu hiện đặc thù của chức năng TM trong lĩnh vực TMDV?']
+  },
+  {
+    id: 2, title: 'Tác động của thương mại về kinh tế, xã hội, môi trường & liên hệ Việt Nam',
+    chapter: 'Chương 3', priority: 'high', hotRank: 2,
+    hotReason: 'Nằm trực tiếp trong ngân hàng câu hỏi ôn tập Chương 3 (Câu 2, 3, 4, 5 slide TMU) và có Case Study Luật BVMT 2020.',
+    keywords: ['GDP', 'chuyển dịch cơ cấu', 'hội nhập', 'việc làm', 'khoảng cách phát triển', 'tài nguyên', 'rác thải', 'ô nhiễm', 'Luật Bảo vệ Môi trường 2020', 'bền vững'],
+    concept: 'Thương mại tác động toàn diện đến cả 3 trụ cột phát triển bền vững: Kinh tế, Xã hội và Môi trường tự nhiên (gồm cả tác động tích cực và tiêu cực, trực tiếp và gián tiếp).',
+    analysis: [
+      '<strong>1. Tác động về kinh tế:</strong> Đóng góp trực tiếp và gián tiếp vào GDP/GNP; thúc đẩy sản xuất và năng suất; chuyển dịch cơ cấu kinh tế theo hướng dịch vụ – công nghiệp – nông nghiệp; thúc đẩy hội nhập quốc tế.',
+      '<strong>2. Tác động về xã hội:</strong> Tạo việc làm trực tiếp (bán buôn, bán lẻ, XNK) và gián tiếp; thu hẹp khoảng cách phát triển giữa các vùng/quốc gia thông qua giao lưu và dịch vụ y tế, giáo dục; đồng thời tiềm ẩn rủi ro bất ổn xã hội nếu thiếu điều tiết.',
+      '<strong>3. Tác động về môi trường:</strong> Tích cực: lan tỏa công nghệ xanh, quy định thân thiện môi trường. Tiêu cực: khai thác quá mức tài nguyên, gia tăng rác thải và ô nhiễm (bao bì nhựa, nhập khẩu phế liệu, máy móc lạc hậu).'
+    ],
+    nature: 'Tác động hai mặt (tích cực và tiêu cực), có những tác động khắc phục được nhưng cũng có tác động không thể khắc phục (tuyệt chủng sinh vật).',
+    example: 'Khai thác thủy sản bằng thuốc nổ hủy diệt môi trường nước; ngược lại các tiêu chuẩn xanh trong FTA buộc doanh nghiệp chuyển sang bao bì tái chế.',
+    vietnam: 'Việt Nam: Ngành dịch vụ đóng góp khoảng 41,33% GDP (2022). Luật Bảo vệ Môi trường năm 2020 siết chặt quy định nhập khẩu phế liệu nhựa, giấy làm nguyên liệu sản xuất để bảo vệ môi trường.',
+    remember: ['3 trụ cột: Kinh tế – Xã hội – Môi trường.', 'Số liệu Việt Nam: 41,33% GDP (2022) vs 70-80% ở Mỹ/EU.', 'Case Study: Luật Bảo vệ Môi trường 2020.'],
+    outline: ['I. Mở bài: Cơ sở luận nghiên cứu tác động TM.', 'II. Thân bài: Phân tích (1) Kinh tế; (2) Xã hội; (3) Môi trường (cả 2 mặt) + Liên hệ Việt Nam.', 'III. Kết bài: Yêu cầu phát triển TM bền vững.'],
+    sample: 'Với tư cách là một ngành kinh tế quan trọng, thương mại tạo ra tác động sâu rộng trên ba phương diện kinh tế, xã hội và môi trường. Về kinh tế, thương mại trực tiếp đóng góp vào GDP (tại Việt Nam năm 2022 đạt khoảng 41,33%), thúc đẩy sản xuất, chuyển dịch cơ cấu kinh tế và hội nhập quốc tế. Về xã hội, thương mại tạo nhiều việc làm trực tiếp và gián tiếp, góp phần rút ngắn khoảng cách phát triển giữa thành thị và nông thôn, dù cũng có thể nảy sinh bất ổn nếu thiếu quản lý. Về môi trường, bên cạnh tác động tiêu cực như cạn kiệt tài nguyên và rác thải nhựa, thương mại còn thúc đẩy tiêu chuẩn xanh. Tại Việt Nam, Luật Bảo vệ Môi trường 2020 đã được ban hành nhằm siết chặt nhập khẩu phế liệu, hướng tới phát triển thương mại bền vững.',
+    mistakes: ['Chỉ nêu tác động tích cực mà quên tác động tiêu cực.', 'Thiếu dẫn chứng Việt Nam (Luật BVMT 2020, tỷ trọng GDP).'],
+    examQ: ['Phân tích tác động kinh tế/xã hội/môi trường của thương mại. Liên hệ thực tiễn Việt Nam?']
+  },
+  {
+    id: 3, title: 'Đặc điểm thương mại hàng hóa và thương mại dịch vụ & So sánh sự khác biệt',
+    chapter: 'Chương 4 & 5', priority: 'high', hotRank: 3,
+    hotReason: 'Đây là dạng câu hỏi so sánh kinh điển kết nối Chương 4 và Chương 5, rất dễ ra trong đề tự luận tổng hợp.',
+    keywords: ['hữu hình', 'vô hình', 'chủ thể', 'tách rời', 'đồng thời', 'tiêu chuẩn hóa', 'GATT', 'GATS', 'quyền sở hữu', 'thử trước'],
+    concept: 'TMHH trao đổi sản phẩm hữu hình (dẫn đến chuyển quyền sở hữu), còn TMDV trao đổi sản phẩm vô hình (không chuyển quyền sở hữu, khó thử trước khi mua).',
+    analysis: [
+      '<strong>1. Đối tượng trao đổi:</strong> TMHH = hàng hóa hữu hình, có thể lưu kho, đồng nhất; TMDV = dịch vụ vô hình, dễ hư hỏng, kém ổn định, khó quy chuẩn.',
+      '<strong>2. Chủ thể và chức năng:</strong> TMHH có sự tách rời giữa sản xuất, trao đổi (thương nhân) và tiêu dùng; TMDV gắn liền người cung ứng và người tiêu dùng, diễn ra đồng thời.',
+      '<strong>3. Thị trường & thể chế:</strong> TMHH cần không gian trưng bày, kho vận logistics và chịu điều tiết chủ yếu bởi GATT; TMDV có rào cản vô hình (luật lệ, độc quyền) và chịu điều tiết bởi GATS.'
+    ],
+    nature: 'Sự khác biệt bắt nguồn từ bản chất vật thể (hữu hình) và phi vật thể (vô hình) của đối tượng trao đổi.',
+    example: 'Sản xuất ô tô trên dây chuyền cho ra sản phẩm giống hệt nhau; dịch vụ cắt tóc cùng thợ, cùng địa điểm nhưng chất lượng mỗi lần có thể khác.',
+    vietnam: 'Các doanh nghiệp Việt Nam ngày càng chú trọng kết hợp dịch vụ vào hàng hóa (chăm sóc khách hàng, giao hàng nhanh) để nâng cao năng lực cạnh tranh.',
+    remember: ['So sánh theo 4 tiêu chí: Đối tượng – Chủ thể/Chức năng – Tính đồng nhất – Thể chế (GATT vs GATS).'],
+    outline: ['I. Khái niệm TMHH & TMDV.', 'II. Bảng so sánh sự khác biệt theo 4 tiêu chí cốt lõi.', 'III. Ý nghĩa trong kinh doanh và quản lý nhà nước.'],
+    sample: 'Thương mại hàng hóa (TMHH) và thương mại dịch vụ (TMDV) là hai bộ phận cấu thành quan trọng của thương mại nhưng có nhiều đặc điểm khác biệt. Thứ nhất, về đối tượng trao đổi, TMHH giao dịch sản phẩm hữu hình có thể lưu kho và chuyển giao quyền sở hữu; trong khi TMDV giao dịch sản phẩm vô hình, không thể thử trước và không chuyển quyền sở hữu. Thứ hai, về chủ thể và chức năng, TMHH tách rời khâu sản xuất, trao đổi và tiêu dùng; ngược lại TMDV diễn ra đồng thời. Thứ ba, về chất lượng, hàng hóa dễ tiêu chuẩn hóa còn dịch vụ kém ổn định. Thứ tư, về thể chế quốc tế, TMHH chịu điều tiết của GATT với rào cản thuế quan, còn TMDV chịu điều tiết của GATS với rào cản vô hình.',
+    mistakes: ['Phân tích rời rạc thay vì lập bảng/tiêu chí so sánh đối chiếu.', 'Quên GATT (TMHH) và GATS (TMDV).'],
+    examQ: ['So sánh đặc điểm giữa thương mại hàng hóa và thương mại dịch vụ?']
+  },
+  {
+    id: 4, title: 'Các nhân tố ảnh hưởng đến nhu cầu có khả năng thanh toán',
+    chapter: 'Chương 4', priority: 'high', hotRank: 4,
+    hotReason: 'Có sơ đồ riêng trên Slide bài giảng Chương 4 (4.2.1.a) với đúng 5 nhóm yếu tố chuẩn.',
+    keywords: ['quỹ mua', 'sức mua', 'tỷ lệ thuận', 'tỷ lệ nghịch', 'nhu cầu nói chung', 'thu nhập', 'Maslow', 'thay thế', 'cung ứng', 'chính sách nhà nước'],
+    concept: 'Nhu cầu có khả năng thanh toán là nhu cầu về hàng hóa được đảm bảo bằng quỹ mua tương ứng. Quỹ mua, sức mua và nhu cầu có khả năng thanh toán tỷ lệ thuận; giá cả tỷ lệ nghịch với sức mua và cầu.',
+    analysis: [
+      '<strong>1. Nhóm yếu tố thuộc nhu cầu nói chung:</strong> Dân số, quy mô gia đình, thói quen, sở thích, thị hiếu, tâm lý tiêu dùng, thời tiết, khí hậu.',
+      '<strong>2. Thu nhập và hướng sử dụng thu nhập:</strong> Thu nhập tăng làm tăng cầu hàng hóa bình thường (giảm cầu hàng thứ cấp). Xu hướng tiết kiệm giảm làm tăng cầu.',
+      '<strong>3. Sản xuất và cung ứng hàng hóa:</strong> Chất lượng tốt, đa dạng chủng loại, cung ứng ổn định kích thích tăng cầu.',
+      '<strong>4. Giá cả, xu hướng cạnh tranh, hạ tầng TM:</strong> Giá tăng làm giảm cầu; giá hàng thay thế tăng làm tăng cầu mặt hàng đang xét; cạnh tranh lành mạnh hỗ trợ cầu.',
+      '<strong>5. Chính sách điều tiết vĩ mô của Nhà nước:</strong> Thuế, trợ cấp, quản lý thị trường, lãi suất… tác động trực tiếp đến sức mua.'
+    ],
+    nature: 'Phản ánh sức mua thực tế của xã hội trên thị trường dưới tác động tổng hợp của cả bên cầu, bên cung và Nhà nước.',
+    example: 'Khi giá thịt lợn tăng mạnh, người tiêu dùng có xu hướng chuyển sang mua thịt gà (hàng thay thế).',
+    vietnam: 'Các gói giảm thuế VAT từ 10% xuống 8% ở Việt Nam nhằm kích cầu tiêu dùng nội địa, gia tăng sức mua xã hội.',
+    remember: ['Thuộc lòng 5 nhóm yếu tố trên sơ đồ slide 4.2.1.', 'Phân biệt hàng bình thường vs hàng thứ cấp khi thu nhập tăng.'],
+    outline: ['I. Khái niệm cầu, quỹ mua, sức mua & mối quan hệ.', 'II. Phân tích chi tiết 5 nhóm yếu tố.', 'III. Liên hệ thực tiễn kích cầu tại Việt Nam.'],
+    sample: 'Nhu cầu có khả năng thanh toán có mối quan hệ tỷ lệ thuận với quỹ mua và sức mua, nhưng tỷ lệ nghịch với giá cả hàng hóa. Theo giáo trình KTTMDC, có 5 nhóm yếu tố chính ảnh hưởng: (1) Nhóm nhu cầu nói chung như dân số, thị hiếu, khí hậu; (2) Thu nhập và hướng sử dụng thu nhập (thu nhập tăng kích thích cầu hàng bình thường, giảm cầu hàng thứ cấp); (3) Sản xuất và cung ứng hàng hóa về chất lượng, mẫu mã; (4) Giá cả, xu hướng cạnh tranh và hạ tầng thương mại; (5) Chính sách điều tiết vĩ mô của Nhà nước.',
+    mistakes: ['Nhầm lẫn mối quan hệ giữa giá cả và sức mua.', 'Liệt kê thiếu nhóm yếu tố thứ 5 (Chính sách Nhà nước).'],
+    examQ: ['Phân tích các nhân tố ảnh hưởng đến nhu cầu có khả năng thanh toán hàng hóa?']
+  },
+  {
+    id: 5, title: 'Các nhân tố ảnh hưởng đến dự trữ hàng hóa trong lưu thông',
+    chapter: 'Chương 4', priority: 'high', hotRank: 5,
+    hotReason: 'Mục trọng tâm 4.2.2 trong giáo trình, thường hỏi kèm phân biệt với "hàng tồn kho".',
+    keywords: ['dự trữ', 'tồn kho', 'liên tục', 'mâu thuẫn', 'thời vụ', 'mạng lưới', 'cung cầu', 'nhà nước', 'thiên tai'],
+    concept: 'Dự trữ trong lưu thông bao gồm toàn bộ hàng hóa đã kết thúc quá trình sản xuất, đang vận động trong lưu thông nhưng chưa đi tới tiêu dùng. Khác với hàng tồn kho (gồm cả hàng bán chậm, không bán được).',
+    analysis: [
+      '<strong>1. Đặc điểm sản xuất & tiêu dùng:</strong> Giải quyết mâu thuẫn sản xuất quanh năm – tiêu dùng thời vụ (hoặc ngược lại), sản xuất tập trung – tiêu dùng phân tán.',
+      '<strong>2. Quy mô, chất lượng mạng lưới TM & logistics:</strong> Kho hàng, phương tiện vận tải, kênh phân phối quyết định tốc độ luân chuyển và mức dự trữ.',
+      '<strong>3. Yếu tố thị trường:</strong> Quan hệ cung – cầu, biến động giá cả, mức độ cạnh tranh.',
+      '<strong>4. Cơ chế, chính sách quản lý Nhà nước:</strong> Điều tiết dự trữ quốc gia, bình ổn giá, kiểm soát hàng hóa lưu thông.',
+      '<strong>5. Yếu tố bất thường khác:</strong> Thiên tai, dịch bệnh, biến động kinh tế gây ứ đọng hoặc đứt gãy nguồn cung.'
+    ],
+    nature: 'Hình thành khách quan và chủ động nhằm đảm bảo lưu thông hàng hóa diễn ra liên tục, thông suốt.',
+    example: 'Doanh nghiệp bánh kẹo tăng dự trữ hàng vào tháng trước Tết Nguyên Đán để đáp ứng nhu cầu tiêu dùng thời vụ.',
+    vietnam: 'Chương trình bình ổn thị trường và dự trữ quốc gia về gạo, xăng dầu tại Việt Nam giúp dập tắt các "cơn sốt giá".',
+    remember: ['Phân biệt Dự trữ hàng hóa ≠ Hàng tồn kho.', '4 lý do dự trữ là cần thiết.'],
+    outline: ['I. Khái niệm dự trữ & phân biệt với hàng tồn kho.', 'II. Sự cần thiết của dự trữ.', 'III. Các nhân tố ảnh hưởng.'],
+    sample: 'Dự trữ hàng hóa trong lưu thông là điều kiện bắt buộc để quá trình lưu thông diễn ra liên tục, khác với hàng tồn kho vốn bao gồm cả hàng bán chậm hoặc không bán được. Các nhân tố chính ảnh hưởng đến quy mô và cơ cấu dự trữ gồm: (1) Mâu thuẫn giữa đặc điểm sản xuất và tiêu dùng; (2) Quy mô, chất lượng cơ sở vật chất, kho hàng và mạng lưới phân phối; (3) Các yếu tố thị trường (cung – cầu, giá cả, cạnh tranh); (4) Cơ chế, chính sách quản lý của Nhà nước; và (5) Các yếu tố bất thường như thiên tai, bất ổn kinh tế.',
+    mistakes: ['Đồng nhất dự trữ hàng hóa với hàng tồn kho.', 'Không nêu được mâu thuẫn sản xuất – tiêu dùng.'],
+    examQ: ['Phân biệt dự trữ hàng hóa và hàng tồn kho? Phân tích các nhân tố ảnh hưởng đến dự trữ?']
+  },
+  {
+    id: 6, title: 'Các nhân tố ảnh hưởng đến chi phí lưu thông hàng hóa',
+    chapter: 'Chương 4', priority: 'high', hotRank: 6,
+    hotReason: 'Có nguyên văn trong tài liệu ôn thi (Câu 6 trang 28) và mục 4.2.3 giáo trình TMU.',
+    keywords: ['lao động sống', 'lao động vật hóa', 'tỷ suất', 'quy mô', 'cơ cấu', 'dự trữ', 'thời gian lưu thông', 'giá cả', 'cước phí', 'quản trị', 'hạ tầng'],
+    concept: 'Chi phí lưu thông hàng hóa là biểu hiện bằng tiền của hao phí về lao động sống và lao động vật hóa bỏ ra trong quá trình lưu thông. Tỷ suất CPLT = (Tổng CPLT / Tổng trị giá lưu chuyển HH) × 100%.',
+    analysis: [
+      '<strong>1. Quy mô và cơ cấu hàng hóa lưu thông:</strong> Quy mô tăng làm tăng tổng CPLT nhưng nếu hợp lý vẫn giúp giảm tỷ suất CPLT. Cơ cấu hàng hóa khác nhau đòi hỏi hao phí khác nhau.',
+      '<strong>2. Dự trữ hàng hóa và thời gian lưu thông:</strong> Dự trữ càng lớn, thời gian lưu thông càng dài thì CPLT càng tăng và gây lãng phí vốn.',
+      '<strong>3. Giá hàng hóa và giá cước dịch vụ:</strong> Giá hàng hóa tăng làm tỷ suất CPLT giảm; giá cước, phí dịch vụ tăng làm tăng cả số tiền và tỷ suất CPLT.',
+      '<strong>4. Công tác quản trị kinh doanh:</strong> Quản lý khoa học, phương thức mua bán/thanh toán hợp lý giúp tiết kiệm chi phí.',
+      '<strong>5. Hạ tầng kinh tế – kỹ thuật & quản lý Nhà nước:</strong> Giao thông, kho bãi, hải quan, điện năng, ngân hàng ảnh hưởng trực tiếp tốc độ lưu chuyển.'
+    ],
+    nature: 'Hao phí xã hội cần thiết để đưa hàng hóa từ nơi sản xuất đến nơi tiêu dùng.',
+    example: 'Hàng nông sản tươi sống đòi hỏi kho lạnh nên tỷ suất chi phí bảo quản cao hơn hàng khô.',
+    vietnam: 'Việc đầu tư cao tốc Bắc – Nam và cảng biển hiện đại giúp doanh nghiệp Việt Nam giảm chi phí logistics, hạ tỷ suất CPLT.',
+    remember: ['Thuộc công thức Tỷ suất CPLT.', '5 nhân tố chuẩn từ tài liệu ôn thi TMU.'],
+    outline: ['I. Khái niệm CPLT & công thức tỷ suất CPLT.', 'II. Ý nghĩa hạ thấp tỷ suất CPLT.', 'III. Phân tích 5 nhân tố ảnh hưởng.'],
+    sample: 'Chi phí lưu thông hàng hóa phản ánh hao phí lao động sống và lao động vật hóa trong lĩnh vực lưu thông. Năm nhân tố chủ yếu ảnh hưởng đến chi phí lưu thông gồm: (1) Quy mô và cơ cấu hàng hóa lưu thông; (2) Dự trữ hàng hóa và thời gian lưu thông; (3) Chỉ số giá hàng hóa và giá cước, phí dịch vụ; (4) Công tác quản trị kinh doanh của doanh nghiệp thương mại; và (5) Hạ tầng kinh tế – kỹ thuật cùng cơ chế quản lý của Nhà nước. Ngoài ra còn có điều kiện tự nhiên và tính chất lý hóa của hàng hóa.',
+    mistakes: ['Nhầm chiều tác động của chỉ số giá hàng hóa và giá cước dịch vụ đến tỷ suất CPLT.'],
+    examQ: ['Phân tích các nhân tố ảnh hưởng đến chi phí lưu thông hàng hóa?']
+  },
+  {
+    id: 7, title: 'Các xu hướng phát triển của thương mại hàng hóa',
+    chapter: 'Chương 4', priority: 'medium', hotRank: 7,
+    hotReason: 'Có nguyên văn trong tài liệu ôn thi (Câu 7 trang 29) và câu hỏi 6 slide Chương 4.',
+    keywords: ['quy mô', 'tốc độ', 'tỷ trọng giảm tương đối', 'cơ cấu', 'chế biến', 'công nghệ cao', 'chuẩn hóa', 'hạ tầng hiện đại', 'hàng giả', 'TMĐT'],
+    concept: 'Xu hướng phát triển TMHH phản ánh chiều hướng vận động khách quan của thị trường hàng hóa trong nước và quốc tế.',
+    analysis: [
+      '<strong>1. Tăng quy mô và tốc độ tăng trưởng, nhưng tỷ trọng giảm tương đối:</strong> Tổng mức bán lẻ tăng mạnh song tỷ trọng TMHH có xu hướng giảm tương đối so với TMDV.',
+      '<strong>2. Cơ cấu TMHH thay đổi tích cực:</strong> Đa dạng chủng loại; tăng hàng đã qua chế biến, hàm lượng công nghệ/chất xám cao; giảm tỷ trọng xuất khẩu nguyên liệu thô, khoáng sản.',
+      '<strong>3. Chuẩn hóa hàng hóa:</strong> Đáp ứng tiêu chuẩn nhãn hiệu, bao bì, mã số mã vạch, truy xuất nguồn gốc để hội nhập.',
+      '<strong>4. Hiện đại hóa hạ tầng và phương thức kinh doanh:</strong> Phát triển siêu thị, TTTM, cửa hàng tiện ích, thương mại điện tử và văn minh thương mại.',
+      '<strong>5. Mặt trái cần kiểm soát:</strong> Tình trạng hàng giả, hàng nhái tiếp tục diễn biến phức tạp đòi hỏi tăng cường quản lý.'
+    ],
+    nature: 'Chuyển từ tăng trưởng theo chiều rộng sang chiều sâu, hiện đại hóa và số hóa.',
+    example: 'Hàng nông sản Việt Nam xuất khẩu sang EU phải có mã vùng trồng và chứng nhận an toàn thực phẩm.',
+    vietnam: 'Thương mại điện tử Việt Nam trở thành trụ cột kinh tế số; hệ thống WinMart, Aeon Mall mở rộng mạnh mẽ.',
+    remember: ['5 xu hướng rõ ràng từ trang 29 tài liệu ôn thi TMU.'],
+    outline: ['I. Mở bài.', 'II. Phân tích 5 xu hướng phát triển TMHH.', 'III. Liên hệ thực tiễn & ý nghĩa quản lý nhà nước tại Việt Nam.'],
+    sample: 'Trong bối cảnh hội nhập và cách mạng công nghiệp 4.0, thương mại hàng hóa phát triển theo 5 xu hướng nổi bật: (1) Gia tăng về quy mô và tốc độ nhưng giảm tương đối về tỷ trọng; (2) Chuyển dịch cơ cấu theo hướng tăng hàng chế biến sâu, hàm lượng công nghệ cao và giảm xuất khẩu nguyên liệu thô; (3) Tiêu chuẩn hóa hàng hóa về bao bì, nhãn hiệu, truy xuất nguồn gốc; (4) Hiện đại hóa hạ tầng thương mại (siêu thị, TTTM, TMĐT); (5) Đối mặt với thách thức gia tăng hàng giả, hàng nhái.',
+    mistakes: ['Quên xu hướng "tỷ trọng TMHH giảm tương đối" hoặc thách thức "hàng giả, hàng nhái".'],
+    examQ: ['Phân tích các xu hướng phát triển của thương mại hàng hóa? Liên hệ Việt Nam?']
+  },
+  {
+    id: 8, title: 'Vai trò của thương mại dịch vụ & liên hệ thực tiễn Việt Nam',
+    chapter: 'Chương 5', priority: 'high', hotRank: 8,
+    hotReason: 'Nằm trực tiếp ở Câu 4 slide ôn tập Chương 5 (mục 5.1 giáo trình KTTMDC).',
+    keywords: ['GDP', '60%', 'phân công lao động', 'chuyển dịch cơ cấu', 'hội nhập', 'cán cân thương mại', 'du lịch', 'xuất khẩu lao động', 'chất lượng cuộc sống'],
+    concept: 'Thương mại dịch vụ là sự trao đổi về dịch vụ vì mục đích thương mại, đóng vai trò ngày càng quyết định trong nền kinh tế hiện đại.',
+    analysis: [
+      '<strong>1. Thúc đẩy tăng trưởng kinh tế, đóng góp GDP/GNP:</strong> Các ngành vận tải, viễn thông, tài chính, quảng cáo hỗ trợ mọi ngành khác; cơ cấu giá trị dịch vụ trong 1 sản phẩm có thể chiếm tới 60%.',
+      '<strong>2. Thúc đẩy phân công lao động và chuyển dịch cơ cấu kinh tế:</strong> Nâng tỷ trọng khu vực dịch vụ, phân bổ nguồn lực theo hiệu quả cận biên.',
+      '<strong>3. Tăng cường hội nhập quốc tế & cải thiện cán cân thương mại:</strong> Nước đang phát triển khai thác lợi thế du lịch, xuất khẩu lao động; các dịch vụ mới (CNTT, tài chính) kết nối toàn cầu.',
+      '<strong>4. Nâng cao chất lượng cuộc sống & phát triển bền vững:</strong> Đáp ứng nhu cầu y tế, giáo dục, giải trí.'
+    ],
+    nature: 'Động lực tăng trưởng mới và sợi dây kết nối nền kinh tế quốc dân với thế giới.',
+    example: 'Trong sản phẩm 100 USD: 10 USD vận tải + 10 USD viễn thông + 10 USD quảng cáo + 30 USD dịch vụ liên quan SX = 60% giá trị là dịch vụ.',
+    vietnam: 'Việt Nam đẩy mạnh du lịch, logistics, phần mềm CNTT và dịch vụ tài chính số để cải thiện cán cân thương mại và tạo việc làm.',
+    remember: ['Con số 60% giá trị dịch vụ trong sản phẩm.', '3 vai trò lớn ở mục 5.1 giáo trình.'],
+    outline: ['I. Khái niệm dịch vụ và TMDV.', 'II. Phân tích các vai trò kinh tế – xã hội.', 'III. Liên hệ thực tiễn Việt Nam.'],
+    sample: 'Thương mại dịch vụ giữ vai trò chiến lược đối với tăng trưởng và phát triển bền vững. Trước hết, TMDV đóng góp trực tiếp vào GDP và gián tiếp nâng cao giá trị hàng hóa (tỷ trọng dịch vụ có thể chiếm tới 60% giá trị một sản phẩm). Thứ hai, TMDV thúc đẩy phân công lao động và chuyển dịch cơ cấu kinh tế theo hướng hiện đại. Thứ ba, TMDV giúp hội nhập sâu rộng và cải thiện cán cân thương mại quốc gia thông qua du lịch, xuất khẩu lao động và dịch vụ công nghệ cao. Tại Việt Nam, tỷ trọng dịch vụ đạt khoảng 41,33% GDP (2022) và đang là trụ cột tạo việc làm lớn.',
+    mistakes: ['Quên ví dụ minh họa 60% giá trị dịch vụ trong giáo trình.'],
+    examQ: ['Phân tích bản chất và vai trò kinh tế - xã hội của thương mại dịch vụ?']
+  },
+  {
+    id: 9, title: 'Xu hướng phát triển của thương mại dịch vụ & liên hệ Việt Nam',
+    chapter: 'Chương 5', priority: 'medium', hotRank: null,
+    hotReason: 'Mục 5.4 trong giáo trình KTTMDC – câu hỏi mở rộng dễ kết hợp với vai trò TMDV.',
+    keywords: ['khu vực hóa', 'nhất thể hóa', 'thương mại hóa', 'dịch vụ công', 'công nghệ cao', 'tự do hóa', 'rào cản vô hình'],
+    concept: 'Thương mại dịch vụ đang mở rộng vượt phạm vi quốc gia nhờ toàn cầu hóa, tiến bộ công nghệ và nhu cầu nâng cao chất lượng sống.',
+    analysis: [
+      '<strong>1. Khu vực hóa và nhất thể hóa (quốc tế hóa):</strong> Hoạt động dịch vụ vượt ra khỏi lãnh thổ một quốc gia.',
+      '<strong>2. Thương mại hóa các lĩnh vực dịch vụ:</strong> Nhiều dịch vụ trước đây là dịch vụ công do Nhà nước cung cấp nay được xã hội hóa, thương mại hóa thông qua thị trường.',
+      '<strong>3. Gia tăng dịch vụ công nghệ cao, giá trị gia tăng lớn:</strong> Tài chính, ngân hàng, viễn thông, CNTT, tư vấn và logistics số phát triển mạnh mẽ.',
+      '<strong>4. Tự do hóa song song với bảo hộ tinh vi:</strong> Các nước hướng tới mở cửa theo GATS nhưng vẫn duy trì rào cản vô hình (quy định pháp lý, giấy phép, tiêu chuẩn nghề nghiệp) ở những ngành nhạy cảm.'
+    ],
+    nature: 'Vừa mở rộng về phạm vi không gian (toàn cầu hóa), vừa đi sâu vào hàm lượng tri thức và công nghệ.',
+    example: 'Dịch vụ tư vấn, đào tạo trực tuyến và điện toán đám mây xuyên biên giới phát triển bùng nổ sau đại dịch COVID-19.',
+    vietnam: 'Việt Nam đẩy mạnh chuyển đổi số trong ngân hàng, y tế, giáo dục, du lịch không chạm và mở cửa thị trường dịch vụ theo các FTA thế hệ mới (CPTPP, EVFTA).',
+    remember: ['2 xu hướng chủ đạo: Khu vực hóa & Toàn cầu hóa (GATS).', 'Rào cản vô hình trong TMDV.', 'Xu hướng du lịch không chạm thời đại dịch.'],
+    outline: ['I. Bối cảnh phát triển TMDV.', 'II. Phân tích 4 xu hướng chủ đạo của TMDV.', 'III. Liên hệ thực tiễn và giải pháp tại Việt Nam.'],
+    sample: 'Trong bối cảnh toàn cầu hóa và cách mạng công nghiệp 4.0, thương mại dịch vụ phát triển theo các xu hướng chính: (1) Khu vực hóa và toàn cầu hóa mạnh mẽ dưới sự điều tiết của Hiệp định GATS (WTO); (2) Thương mại hóa và xã hội hóa nhiều lĩnh vực dịch vụ công; (3) Gia tăng tỷ trọng các dịch vụ công nghệ cao có giá trị gia tăng lớn như tài chính số, CNTT, logistics; (4) Tồn tại song song giữa xu hướng tự do hóa và bảo hộ bằng các rào cản vô hình ở những ngành nhạy cảm. Tại Việt Nam, quá trình chuyển đổi số sau đại dịch COVID-19 đã thúc đẩy mạnh mẽ thương mại điện tử, ngân hàng số và du lịch không chạm.',
+    mistakes: ['Chỉ nêu xu hướng toàn cầu hóa mà quên xu hướng bảo hộ bằng rào cản vô hình.'],
+    examQ: ['Phân tích xu hướng phát triển của thương mại dịch vụ quốc tế? Liên hệ thực tiễn Việt Nam?']
+  },
+  {
+    id: 10, title: 'Các phương thức cung ứng trong thương mại dịch vụ',
+    chapter: 'Chương 5', priority: 'high', hotRank: null,
+    hotReason: 'Nằm trọn vẹn ở trang 34–35 tài liệu ôn tập và rất hay xuất hiện ở cả phần Trắc nghiệm lẫn Tự luận.',
+    keywords: ['GATS', 'qua biên giới', 'tiêu dùng ở nước ngoài', 'hiện diện thương mại', 'hiện diện thể nhân', 'di chuyển vật lý', 'chi nhánh', 'chuyên gia'],
+    concept: 'Trong TMDV nói chung có 4 phương thức cung ứng dựa trên sự di chuyển của dịch vụ, nhà cung ứng và người tiêu dùng. Trong TMDV quốc tế theo Hiệp định GATS (WTO), có 4 phương thức chuẩn (Mode 1 đến Mode 4).',
+    analysis: [
+      '<strong>Phương thức 1 – Cung cấp qua biên giới (Cross Border):</strong> Chỉ có sự di chuyển của dịch vụ từ nước này sang nước khác (không có sự di chuyển vật lý của người cung ứng và người tiêu dùng). VD: Tư vấn qua internet, đào tạo từ xa, chuyển tiền quốc tế.',
+      '<strong>Phương thức 2 – Tiêu dùng dịch vụ ở nước ngoài (Consumption Abroad):</strong> Người tiêu dùng sang nước khác để sử dụng dịch vụ. VD: Du lịch, du học, khám chữa bệnh ở nước ngoài.',
+      '<strong>Phương thức 3 – Hiện diện thương mại (Commercial Presence):</strong> Nhà cung cấp dịch vụ thiết lập pháp nhân (văn phòng đại diện, chi nhánh, công ty con) tại nước khác. VD: Ngân hàng, trường đại học nước ngoài mở chi nhánh tại Việt Nam.',
+      '<strong>Phương thức 4 – Hiện diện của thể nhân (Presence of Natural Person):</strong> Nhà cung cấp cử cá nhân (chuyên gia, bác sĩ, giảng viên) sang nước khác để cung cấp dịch vụ.'
+    ],
+    nature: 'Khắc phục đặc tính "sản xuất và tiêu dùng đồng thời" của dịch vụ trong giao thương quốc tế.',
+    example: 'Bệnh nhân Việt Nam sang Singapore chữa bệnh (Mode 2); bác sĩ Singapore sang Việt Nam mổ theo hợp đồng (Mode 4).',
+    vietnam: 'Việt Nam có thế mạnh ở Mode 2 (du lịch quốc tế) và Mode 4 (xuất khẩu lao động); trong khi thu hút mạnh Mode 3 (ngân hàng, bảo hiểm, giáo dục quốc tế).',
+    remember: ['Thuộc tên tiếng Việt & tiếng Anh của 4 phương thức GATS.', 'Phân biệt rõ Mode 2 (khách đi) vs Mode 4 (chuyên gia đi).'],
+    outline: ['I. Đặc điểm dịch vụ và sự cần thiết phân loại phương thức cung ứng.', 'II. 4 phương thức trong TMDV nói chung.', 'III. 4 phương thức cung ứng TMDV quốc tế theo GATS kèm ví dụ.'],
+    sample: 'Theo Hiệp định GATS của WTO, có 4 phương thức cung ứng trong thương mại dịch vụ quốc tế: (1) Cung cấp qua biên giới (Cross Border) – chỉ có dịch vụ di chuyển qua internet, viễn thông; (2) Tiêu dùng ở nước ngoài (Consumption Abroad) – người tiêu dùng sang nước khác mua dịch vụ như du lịch, du học; (3) Hiện diện thương mại (Commercial Presence) – doanh nghiệp mở chi nhánh, văn phòng đại diện, công ty con ở nước ngoài; (4) Hiện diện thể nhân (Presence of Natural Person) – cử chuyên gia, lao động sang nước khác cung cấp dịch vụ.',
+    mistakes: ['Nhầm lẫn giữa Phương thức 2 và Phương thức 4.', 'Quên nêu 4 phương thức trong TMDV nói chung trước khi vào GATS.'],
+    examQ: ['Trình bày các phương thức cung ứng dịch vụ theo Hiệp định GATS? Lấy ví dụ minh họa?']
+  }
+];
+
+/* =========================================================================
+   4. DATA: FLASHCARDS & PREDICTIONS
+   ========================================================================= */
+const FLASHCARDS = [
+  { id: 'f1', q: '3 góc độ tiếp cận bản chất kinh tế của thương mại?', a: '(1) Hoạt động kinh tế, (2) Khâu của quá trình tái sản xuất xã hội, (3) Ngành kinh tế độc lập.' },
+  { id: 'f2', q: 'Chức năng chung của thương mại là gì?', a: 'Thực hiện lưu thông hàng hóa và cung ứng dịch vụ thông qua mua bán bằng tiền.' },
+  { id: 'f3', q: 'Phân biệt Chức năng vs Nhiệm vụ của thương mại?', a: 'Chức năng mang tính khách quan; Nhiệm vụ mang tính chủ quan, thay đổi theo từng giai đoạn lịch sử.' },
+  { id: 'f4', q: 'Phân loại dịch vụ của WTO gồm bao nhiêu ngành?', a: '12 ngành và 155 phân ngành dịch vụ.' },
+  { id: 'f5', q: 'Công thức tính Tỷ suất chi phí lưu thông hàng hóa?', a: 'Tỷ suất CPLT (%) = (Tổng số tiền CPLT / Tổng trị giá lưu chuyển HH) × 100%.' },
+  { id: 'f6', q: '4 phương thức cung ứng dịch vụ theo GATS?', a: '(1) Qua biên giới, (2) Tiêu dùng ở nước ngoài, (3) Hiện diện thương mại, (4) Hiện diện thể nhân.' },
+  { id: 'f7', q: 'Phân biệt Dự trữ hàng hóa và Hàng tồn kho?', a: 'Dự trữ là hàng chủ động phục vụ lưu thông liên tục; Tồn kho bao gồm cả hàng bán chậm hoặc không bán được.' },
+  { id: 'f8', q: 'Quan hệ giữa Cầu có khả năng thanh toán, Quỹ mua, Sức mua?', a: 'Tỷ lệ thuận với nhau; Giá cả tỷ lệ nghịch với sức mua và cầu có khả năng thanh toán.' }
+];
+
+const PREDICTIONS = [
+  { level: 'high', title: 'Chức năng của thương mại (Chủ đề 1)', reason: 'Trọng tâm Chương 2 và câu hỏi ôn tập chính thức trên slide TMU.', q: 'Phân tích chức năng chung, cụ thể của TMHH và đặc thù trong TMDV.', guide: 'Nêu rõ khách quan/chủ quan → 3 góc độ → 2 nhóm chức năng TMHH → tính đồng thời của TMDV.' },
+  { level: 'high', title: 'Tác động KT–XH–MT & Luật BVMT 2020 (Chủ đề 2)', reason: 'Có Case Study cụ thể trong giáo trình và câu hỏi thảo luận Chương 3.', q: 'Phân tích tác động của thương mại đến kinh tế, xã hội, môi trường. Liên hệ VN.', guide: 'Trình bày đủ cả mặt tích cực và tiêu cực, kèm số liệu 41,33% GDP (2022) và Luật BVMT 2020.' },
+  { level: 'high', title: 'Nhân tố ảnh hưởng Cầu / Dự trữ / CPLT (Chủ đề 4, 5, 6)', reason: 'Cả 3 đều có sơ đồ và mục riêng trong Chương 4 tài liệu ôn thi.', q: 'Phân tích các nhân tố ảnh hưởng đến nhu cầu có khả năng thanh toán / dự trữ / CPLT.', guide: 'Liệt kê đủ 5 nhóm yếu tố và nhấn mạnh công thức hoặc phân biệt dự trữ ≠ tồn kho.' },
+  { level: 'medium', title: 'So sánh TMHH và TMDV (Chủ đề 3)', reason: 'Câu hỏi tổng hợp kết nối Chương 4 và Chương 5.', q: 'Phân biệt đặc điểm thương mại hàng hóa và thương mại dịch vụ.', guide: 'Lập bảng so sánh theo: Hình thái, đối tượng, chủ thể, tính đồng nhất, GATT vs GATS.' },
+  { level: 'medium', title: '4 phương thức cung ứng TMDV – GATS (Chủ đề 10)', reason: 'Trọng tâm Chương 5, dễ ra cả ở trắc nghiệm tình huống lẫn tự luận.', q: 'Trình bày 4 phương thức cung ứng dịch vụ theo GATS và cho ví dụ.', guide: 'Phân biệt rõ Mode 1, 2, 3, 4 kèm ví dụ thực tiễn Việt Nam.' },
+  { level: 'low', title: 'Xu hướng phát triển TMHH & TMDV (Chủ đề 7, 9)', reason: 'Kiến thức bổ trợ mở rộng, thường dùng để liên hệ thực tiễn.', q: 'Phân tích xu hướng phát triển TMHH hoặc TMDV tại Việt Nam.', guide: 'Nêu xu hướng số hóa, TMĐT, du lịch không chạm và rào cản vô hình.' }
+];
+
+/* =========================================================================
+   5. NAVIGATION & PROGRESS
+   ========================================================================= */
+let currentPage = 'dashboard';
+let g1FilterType = 'all';
+let g1FilterLevel = 'all';
+let g1Mode = 'practice'; // 'practice' | 'exam'
+let g1ExamSubmitted = false;
+let g1ExamChoices = {};
+let activeEssayId = 1;
+let hotOnlyUnlearned = false;
+let flashIndex = 0;
+let flashFlipped = false;
+let mockTimer = null;
+let mockSecondsLeft = 0;
+let activeMockExam = null;
+
+function updateHeaderProgress() {
+  const essayScore = (state.learnedEssays.length / ESSAY_TOPICS.length) * 40;
+  const g1Done = Object.keys(state.g1Answers).length;
+  const g1Score = (g1Done / GROUP1_QUESTIONS.length) * 40;
+  const hotTotal = ESSAY_TOPICS.filter(t => t.hotRank).length;
+  const hotScore = (state.learnedHot.length / hotTotal) * 20;
+  const total = Math.min(100, Math.round(essayScore + g1Score + hotScore));
+  const txt = document.getElementById('headerProgressText');
+  const bar = document.getElementById('headerProgressBar');
+  if (txt) txt.textContent = total + '%';
+  if (bar) bar.style.width = total + '%';
+}
+
+function navigate(page) {
+  currentPage = page;
+  document.querySelectorAll('#sidebarNav .nav-item').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.page === page);
+  });
+  toggleSidebar(false);
+  renderPage();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.querySelectorAll('#sidebarNav .nav-item').forEach(btn => {
+  btn.addEventListener('click', () => navigate(btn.dataset.page));
+});
+
+function renderPage() {
+  const el = document.getElementById('appContent');
+  switch (currentPage) {
+    case 'dashboard': el.innerHTML = renderDashboard(); break;
+    case 'knowledge': el.innerHTML = renderKnowledge(); break;
+    case 'group1': el.innerHTML = renderGroup1(); break;
+    case 'group2': el.innerHTML = renderGroup2(); break;
+    case 'hot': el.innerHTML = renderHot(); break;
+    case 'predict': el.innerHTML = renderPredict(); break;
+    case 'mock': el.innerHTML = renderMock(); break;
+    case 'assistant': el.innerHTML = renderAssistant(); break;
+    case 'progress': el.innerHTML = renderProgress(); break;
+    default: el.innerHTML = renderDashboard();
+  }
+}
+
+/* =========================================================================
+   6. PAGE RENDERERS
+   ========================================================================= */
+function renderDashboard() {
+  const g1Done = Object.keys(state.g1Answers).length;
+  const g1Right = Object.values(state.g1Answers).filter(a => a.correct).length;
+  const g1Acc = g1Done ? Math.round((g1Right / g1Done) * 100) : 0;
+  const hotTotal = ESSAY_TOPICS.filter(t => t.hotRank).length;
+
+  return `
+    <div class="bg-gradient-to-r from-navy to-blue-700 text-white rounded-2xl p-6 shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div>
+        <span class="inline-block text-xs font-bold bg-white/15 px-3 py-1 rounded-full mb-2">TRƯỜNG ĐẠI HỌC THƯƠNG MẠI (TMU)</span>
+        <h2 class="text-2xl md:text-3xl font-extrabold leading-tight">Ôn thi Kinh tế Thương mại Đại cương</h2>
+        <p class="text-slate-200 text-sm mt-1.5 max-w-2xl">Hệ thống ôn tập tương tác bám sát Giáo trình & Slide bài giảng của Bộ môn Quản lý kinh tế – giúp bạn nắm chắc lý thuyết, luyện trắc nghiệm/Đ-S và làm chủ 10 chủ đề tự luận.</p>
+      </div>
+      <div class="flex flex-wrap gap-2 shrink-0">
+        <button onclick="navigate('hot')" class="bg-orange-500 hover:bg-orange-600 text-white font-bold px-4 py-2.5 rounded-xl text-sm shadow transition">🔥 Vào Đề tủ</button>
+        <button onclick="navigate('mock')" class="bg-white text-navy hover:bg-slate-100 font-bold px-4 py-2.5 rounded-xl text-sm shadow transition">⏱️ Thi thử ngay</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="text-xs font-semibold text-slate-500 uppercase">Chủ đề tự luận</div>
+        <div class="text-3xl font-extrabold text-navy mt-1">${state.learnedEssays.length}<span class="text-base text-slate-400">/${ESSAY_TOPICS.length}</span></div>
+        <div class="w-full h-2 bg-slate-100 rounded-full mt-3 overflow-hidden"><div class="h-full bg-blue-600" style="width:${(state.learnedEssays.length/ESSAY_TOPICS.length)*100}%"></div></div>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="text-xs font-semibold text-slate-500 uppercase">Câu hỏi Nhóm 1</div>
+        <div class="text-3xl font-extrabold text-navy mt-1">${g1Done}<span class="text-base text-slate-400">/${GROUP1_QUESTIONS.length}</span></div>
+        <div class="text-xs text-slate-500 mt-2">Đã làm: ${g1Right} câu đúng</div>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="text-xs font-semibold text-slate-500 uppercase">Tỷ lệ trả lời đúng</div>
+        <div class="text-3xl font-extrabold ${g1Acc >= 70 ? 'text-emerald-600' : 'text-orange-500'} mt-1">${g1Acc}%</div>
+        <div class="text-xs text-slate-500 mt-2">Mục tiêu đề xuất: ≥ 80%</div>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="text-xs font-semibold text-slate-500 uppercase">Tiến độ Đề tủ</div>
+        <div class="text-3xl font-extrabold text-orange-500 mt-1">${state.learnedHot.length}<span class="text-base text-slate-400">/${hotTotal}</span></div>
+        <div class="w-full h-2 bg-slate-100 rounded-full mt-3 overflow-hidden"><div class="h-full bg-orange-500" style="width:${(state.learnedHot.length/hotTotal)*100}%"></div></div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+      <h3 class="font-bold text-navy text-lg mb-4">Lộ trình ôn thi 4 bước hiệu quả</h3>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:border-blue-400 transition" onclick="navigate('knowledge')">
+          <div class="font-extrabold text-blue-600 mb-1">Bước 1 • Nền tảng</div>
+          <div class="font-bold text-navy mb-1">Hệ thống kiến thức</div>
+          <p class="text-slate-600 text-xs">Đọc lại khung 5 chương từ giáo trình & slide TMU, tự ghi chú thêm.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:border-blue-400 transition" onclick="navigate('group1')">
+          <div class="font-extrabold text-blue-600 mb-1">Bước 2 • Nhóm 1</div>
+          <div class="font-bold text-navy mb-1">Trắc nghiệm & Đúng/Sai</div>
+          <p class="text-slate-600 text-xs">Luyện 26 câu trắc nghiệm và 16 nhận định Đ/S kèm giải thích.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:border-blue-400 transition" onclick="navigate('group2')">
+          <div class="font-extrabold text-blue-600 mb-1">Bước 3 • Nhóm 2</div>
+          <div class="font-bold text-navy mb-1">10 Chủ đề Tự luận</div>
+          <p class="text-slate-600 text-xs">Học dàn ý, bài mẫu học thuật và tự kiểm tra bằng ô so khớp từ khóa.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-orange-50 border border-orange-200 cursor-pointer hover:border-orange-400 transition" onclick="navigate('mock')">
+          <div class="font-extrabold text-orange-600 mb-1">Bước 4 • Về đích</div>
+          <div class="font-bold text-navy mb-1">Đề tủ & Thi thử</div>
+          <p class="text-slate-600 text-xs">Bấm giờ làm 20+ mã đề thi thử để làm quen áp lực phòng thi.</p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderKnowledge() {
+  const notesHtml = state.customNotes.length ? state.customNotes.map(n => `
+    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex justify-between gap-3">
+      <div>
+        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${n.type === 'ext' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'}">${n.type === 'ext' ? 'Kiến thức mở rộng' : 'Ghi chú giáo trình TMU'}</span>
+        <div class="font-bold text-navy mt-1">${n.title}</div>
+        <p class="text-xs text-slate-600 mt-1 whitespace-pre-line">${n.content}</p>
+      </div>
+      <button onclick="deleteNote('${n.id}')" class="text-xs text-red-500 hover:underline self-start shrink-0">Xóa</button>
+    </div>
+  `).join('') : '<p class="text-xs text-slate-500 italic">Chưa có ghi chú cá nhân nào. Bạn có thể thêm ghi chú hoặc câu hỏi mới ở biểu mẫu bên cạnh.</p>';
+
+  return `
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-xl font-extrabold text-navy">Hệ thống kiến thức trọng tâm (TMU)</h2>
+            <span class="text-xs bg-blue-100 text-blue-800 font-bold px-3 py-1 rounded-full">Nguồn: Giáo trình & Slide KTTMDC</span>
+          </div>
+          <div class="space-y-3 text-sm text-slate-700">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-navy">Chương 2: Bản chất, phân loại và chức năng của thương mại</div>
+              <p class="mt-1">3 góc độ tiếp cận TM: hoạt động kinh tế, khâu của quá trình tái sản xuất xã hội, ngành kinh tế độc lập. Chức năng chung là thực hiện lưu thông HH và cung ứng DV thông qua mua bán bằng tiền. Phân biệt <strong>chức năng (khách quan)</strong> và <strong>nhiệm vụ (chủ quan)</strong>.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-navy">Chương 3: Tác động của thương mại (KT – XH – MT)</div>
+              <p class="mt-1">Đóng góp GDP (VN đạt ~41,33% năm 2022 ở khu vực dịch vụ), chuyển dịch cơ cấu, tạo việc làm, thu hẹp khoảng cách phát triển. Tác động môi trường 2 mặt; <strong>Luật Bảo vệ Môi trường 2020</strong> kiểm soát nhập khẩu phế liệu.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-navy">Chương 4: Thương mại hàng hóa</div>
+              <p class="mt-1">Cầu có khả năng thanh toán, Quỹ mua, Sức mua (tỷ lệ thuận; giá cả tỷ lệ nghịch). Phân biệt <strong>Dự trữ hàng hóa</strong> và <strong>Hàng tồn kho</strong>. Công thức Tỷ suất CPLT = (Tổng CPLT / Tổng trị giá lưu chuyển HH) × 100%.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-navy">Chương 5: Thương mại dịch vụ</div>
+              <p class="mt-1">WTO phân chia <strong>12 ngành và 155 phân ngành</strong> dịch vụ. Hiệp định <strong>GATS</strong> quy định 4 phương thức cung ứng: (1) Qua biên giới, (2) Tiêu dùng ở nước ngoài, (3) Hiện diện thương mại, (4) Hiện diện thể nhân.</p>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
+          <h3 class="font-bold text-navy text-base">Ghi chú & Câu hỏi tự bổ sung (${state.customNotes.length})</h3>
+          <div class="space-y-2">${notesHtml}</div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm h-fit space-y-3">
+        <h3 class="font-bold text-navy text-base">➕ Thêm ghi chú mới</h3>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Phân loại</label>
+          <select id="noteType" class="w-full mt-1 p-2 text-sm border border-slate-200 rounded-xl">
+            <option value="core">Kiến thức giáo trình TMU</option>
+            <option value="ext">Kiến thức mở rộng / Liên hệ thực tiễn</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Tiêu đề</label>
+          <input id="noteTitle" type="text" placeholder="VD: Lưu ý về quy luật cung cầu..." class="w-full mt-1 p-2 text-sm border border-slate-200 rounded-xl" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Nội dung</label>
+          <textarea id="noteContent" rows="5" placeholder="Nhập nội dung cần ghi nhớ..." class="w-full mt-1 p-2 text-sm border border-slate-200 rounded-xl"></textarea>
+        </div>
+        <button onclick="addNote()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm transition">Lưu ghi chú</button>
+      </div>
+    </div>
+  `;
+}
+
+function addNote() {
+  const title = document.getElementById('noteTitle').value.trim();
+  const content = document.getElementById('noteContent').value.trim();
+  const type = document.getElementById('noteType').value;
+  if (!title || !content) { showToast('Vui lòng nhập đầy đủ tiêu đề và nội dung!', 'warn'); return; }
+  state.customNotes.unshift({ id: Date.now().toString(), type, title, content, createdAt: new Date().toLocaleDateString('vi-VN') });
+  saveState();
+  showToast('Đã lưu ghi chú vào trình duyệt!', 'success');
+  renderPage();
+}
+
+function deleteNote(id) {
+  state.customNotes = state.customNotes.filter(n => n.id !== id);
+  saveState();
+  renderPage();
+}
+
+function renderGroup1() {
+  const filtered = GROUP1_QUESTIONS.filter(q => {
+    const okType = g1FilterType === 'all' || q.type === g1FilterType;
+    const okLvl = g1FilterLevel === 'all' || q.level === g1FilterLevel;
+    return okType && okLvl;
+  });
+
+  const listHtml = filtered.map((q, idx) => {
+    const prev = state.g1Answers[q.id];
+    const chosen = g1Mode === 'exam' ? g1ExamChoices[q.id] : prev?.selected;
+    const showResult = g1Mode === 'practice' ? prev !== undefined : g1ExamSubmitted;
+
+    const optsHtml = q.type === 'mcq'
+      ? q.options.map((opt, i) => {
+          let cls = 'border-slate-200 hover:bg-slate-50';
+          if (chosen === i) cls = 'border-blue-500 bg-blue-50 font-semibold';
+          if (showResult) {
+            if (i === q.ans) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+            else if (chosen === i && i !== q.ans) cls = 'border-red-400 bg-red-50 text-red-800';
+          }
+          return `<button onclick="answerG1('${q.id}', ${i})" class="w-full text-left p-3 rounded-xl border ${cls} text-sm transition">${String.fromCharCode(65+i)}. ${opt}</button>`;
+        }).join('')
+      : [true, false].map(val => {
+          let cls = 'border-slate-200 hover:bg-slate-50';
+          if (chosen === val) cls = 'border-blue-500 bg-blue-50 font-semibold';
+          if (showResult) {
+            if (val === q.ans) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+            else if (chosen === val && val !== q.ans) cls = 'border-red-400 bg-red-50 text-red-800';
+          }
+          return `<button onclick="answerG1('${q.id}', ${val})" class="flex-1 p-3 rounded-xl border ${cls} text-sm font-bold transition">${val ? '✅ ĐÚNG' : '❌ SAI'}</button>`;
+        }).join('');
+
+    return `
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-extrabold bg-navy text-white px-2.5 py-0.5 rounded-full">Câu ${idx+1}</span>
+            <span class="text-xs font-semibold text-slate-500">${q.chapter} • ${q.type === 'mcq' ? 'Trắc nghiệm' : 'Đúng / Sai'}</span>
+            ${q.hot ? '<span class="text-[10px] font-bold bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">Trọng tâm</span>' : ''}
+          </div>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${q.level==='easy'?'bg-emerald-100 text-emerald-700':q.level==='medium'?'bg-blue-100 text-blue-700':'bg-rose-100 text-rose-700'}">${q.level==='easy'?'Dễ':q.level==='medium'?'Trung bình':'Khó'}</span>
+        </div>
+        <p class="font-semibold text-navy text-sm md:text-base">${q.q}</p>
+        <div class="${q.type === 'tf' ? 'flex gap-3' : 'grid grid-cols-1 md:grid-cols-2 gap-2.5'}">${optsHtml}</div>
+        ${showResult ? `
+          <div class="p-3.5 rounded-xl text-xs leading-relaxed ${chosen === q.ans ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-amber-50 border border-amber-200 text-amber-900'}">
+            <strong>${chosen === q.ans ? 'Chính xác!' : 'Chưa đúng.'} Giải thích:</strong> ${q.exp}
+          </div>` : ''}
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-extrabold text-navy">Nhóm 1: Trắc nghiệm & Đúng – Sai</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Lưu ý: Với dạng Đúng/Sai trong đề thi, chỉ cần chọn Đúng hoặc Sai.</p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <select onchange="g1FilterType=this.value;renderPage()" class="p-2 border border-slate-200 rounded-xl bg-slate-50 font-medium">
+          <option value="all" ${g1FilterType==='all'?'selected':''}>Tất cả dạng</option>
+          <option value="mcq" ${g1FilterType==='mcq'?'selected':''}>Trắc nghiệm (26)</option>
+          <option value="tf" ${g1FilterType==='tf'?'selected':''}>Đúng / Sai (16)</option>
+        </select>
+        <select onchange="g1FilterLevel=this.value;renderPage()" class="p-2 border border-slate-200 rounded-xl bg-slate-50 font-medium">
+          <option value="all" ${g1FilterLevel==='all'?'selected':''}>Mọi mức độ</option>
+          <option value="easy" ${g1FilterLevel==='easy'?'selected':''}>Dễ</option>
+          <option value="medium" ${g1FilterLevel==='medium'?'selected':''}>Trung bình</option>
+          <option value="hard" ${g1FilterLevel==='hard'?'selected':''}>Khó</option>
+        </select>
+        <button onclick="setG1Mode('practice')" class="px-3 py-2 rounded-xl font-bold border ${g1Mode==='practice'?'bg-blue-600 text-white border-blue-600':'bg-white text-slate-700 border-slate-200'}">Luyện tập</button>
+        <button onclick="setG1Mode('exam')" class="px-3 py-2 rounded-xl font-bold border ${g1Mode==='exam'?'bg-navy text-white border-navy':'bg-white text-slate-700 border-slate-200'}">Chế độ Thi thử</button>
+        ${g1Mode==='exam' ? `<button onclick="submitG1Exam()" class="px-3 py-2 rounded-xl font-bold bg-orange-500 hover:bg-orange-600 text-white">Nộp bài</button>` : ''}
+      </div>
+    </div>
+    <div class="space-y-4">${listHtml}</div>
+  `;
+}
+
+function setG1Mode(mode) {
+  g1Mode = mode;
+  g1ExamSubmitted = false;
+  g1ExamChoices = {};
+  renderPage();
+}
+
+function answerG1(qId, val) {
+  const q = GROUP1_QUESTIONS.find(x => x.id === qId);
+  if (!q) return;
+  if (g1Mode === 'exam') {
+    if (g1ExamSubmitted) return;
+    g1ExamChoices[qId] = val;
+    renderPage();
+  } else {
+    state.g1Answers[qId] = { selected: val, correct: val === q.ans };
+    saveState();
+    renderPage();
+  }
+}
+
+function submitG1Exam() {
+  g1ExamSubmitted = true;
+  let right = 0, total = 0;
+  GROUP1_QUESTIONS.forEach(q => {
+    if (g1ExamChoices[q.id] !== undefined) {
+      total++;
+      const ok = g1ExamChoices[q.id] === q.ans;
+      if (ok) right++;
+      state.g1Answers[q.id] = { selected: g1ExamChoices[q.id], correct: ok };
+    }
+  });
+  saveState();
+  showToast(`Đã nộp bài! Bạn đúng ${right}/${total} câu đã chọn.`, 'success');
+  renderPage();
+}
+
+function renderGroup2() {
+  const topic = ESSAY_TOPICS.find(t => t.id === activeEssayId) || ESSAY_TOPICS[0];
+  const isLearned = state.learnedEssays.includes(topic.id);
+  const draft = state.essayDrafts[topic.id] || '';
+
+  return `
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm h-fit space-y-1.5">
+        <div class="font-extrabold text-navy text-sm px-2 pb-2 border-b border-slate-100">10 Chủ đề tự luận trọng tâm</div>
+        ${ESSAY_TOPICS.map(t => `
+          <button onclick="activeEssayId=${t.id};renderPage()" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-medium transition flex items-start justify-between gap-2 ${t.id===topic.id?'bg-blue-600 text-white shadow':'hover:bg-slate-100 text-slate-700'}">
+            <span><strong>${t.id}.</strong> ${t.title}</span>
+            ${state.learnedEssays.includes(t.id) ? '<span class="shrink-0">✅</span>' : ''}
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="lg:col-span-3 space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-xs font-bold bg-blue-100 text-blue-800 px-2.5 py-0.5 rounded-full">${topic.chapter} • Chủ đề ${topic.id}/10</span>
+              <h2 class="text-xl font-extrabold text-navy mt-1.5">${topic.title}</h2>
+            </div>
+            <button onclick="toggleLearnedEssay(${topic.id})" class="px-4 py-2 rounded-xl text-xs font-bold transition ${isLearned?'bg-emerald-600 text-white':'bg-slate-100 hover:bg-slate-200 text-navy'}">
+              ${isLearned ? '✅ Đã học chủ đề này' : '☐ Đánh dấu đã học'}
+            </button>
+          </div>
+
+          <div class="space-y-4 text-sm text-slate-700 leading-relaxed">
+            <div><h3 class="font-bold text-navy mb-1">1. Khái niệm & Lý thuyết</h3><p>${topic.concept}</p></div>
+            <div><h3 class="font-bold text-navy mb-1">2. Phân tích chi tiết từng ý</h3><ul class="space-y-1.5 list-disc pl-5">${topic.analysis.map(i => `<li>${i}</li>`).join('')}</ul></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"><div class="font-bold text-navy text-xs uppercase mb-1">Bản chất</div><p class="text-xs">${topic.nature}</p></div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"><div class="font-bold text-navy text-xs uppercase mb-1">Ví dụ minh họa</div><p class="text-xs">${topic.example}</p></div>
+            </div>
+            <div class="p-4 rounded-xl bg-blue-50 border border-blue-200"><div class="font-bold text-navy text-xs uppercase mb-1">🇻🇳 Dẫn chứng thực tiễn Việt Nam</div><p class="text-xs text-slate-800">${topic.vietnam}</p></div>
+            <div><h3 class="font-bold text-navy mb-1">3. Dàn ý trả lời tự luận</h3><ul class="list-disc pl-5 space-y-1 text-xs">${topic.outline.map(i => `<li>${i}</li>`).join('')}</ul></div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><h3 class="font-bold text-navy mb-1">4. Bài trả lời mẫu học thuật</h3><p class="italic text-slate-800">${topic.sample}</p></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200"><div class="font-bold text-amber-900 text-xs uppercase mb-1">⚠️ Lỗi sinh viên thường mắc</div><ul class="list-disc pl-4 text-xs text-amber-900 space-y-1">${topic.mistakes.map(m=>`<li>${m}</li>`).join('')}</ul></div>
+              <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200"><div class="font-bold text-emerald-900 text-xs uppercase mb-1">📌 Cần ghi nhớ nhanh</div><ul class="list-disc pl-4 text-xs text-emerald-900 space-y-1">${topic.remember.map(m=>`<li>${m}</li>`).join('')}</ul></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
+          <h3 class="font-bold text-navy text-base">✍️ Tự luyện viết & Kiểm tra từ khóa còn thiếu</h3>
+          <textarea id="essayDraftInput" rows="4" placeholder="Nhập dàn ý hoặc câu trả lời của bạn tại đây để đối chiếu với đáp án mẫu..." class="w-full p-3 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">${draft}</textarea>
+          <div class="flex gap-2">
+            <button onclick="checkEssayDraft(${topic.id})" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition">Phân tích ý còn thiếu</button>
+          </div>
+          <div id="essayCheckResult" class="text-xs"></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function toggleLearnedEssay(id) {
+  if (state.learnedEssays.includes(id)) state.learnedEssays = state.learnedEssays.filter(x => x !== id);
+  else state.learnedEssays.push(id);
+  saveState();
+  renderPage();
+}
+
+function checkEssayDraft(id) {
+  const topic = ESSAY_TOPICS.find(t => t.id === id);
+  const text = (document.getElementById('essayDraftInput')?.value || '').trim();
+  state.essayDrafts[id] = text;
+  saveState();
+  if (!text) { showToast('Hãy nhập nội dung trước khi phân tích!', 'warn'); return; }
+  const lower = text.toLowerCase();
+  const matched = topic.keywords.filter(k => lower.includes(k.toLowerCase()));
+  const missing = topic.keywords.filter(k => !lower.includes(k.toLowerCase()));
+  const pct = Math.round((matched.length / topic.keywords.length) * 100);
+  document.getElementById('essayCheckResult').innerHTML = `
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+      <div class="font-bold text-navy">Độ phủ từ khóa trọng tâm: <span class="${pct>=60?'text-emerald-600':'text-orange-600'}">${pct}%</span> (${matched.length}/${topic.keywords.length})</div>
+      <div><strong class="text-emerald-700">Đã có:</strong> ${matched.length ? matched.join(', ') : 'Chưa có'}</div>
+      <div><strong class="text-rose-700">Cần bổ sung:</strong> ${missing.length ? missing.join(', ') : 'Xuất sắc! Bạn đã đủ ý chính.'}</div>
+    </div>
+  `;
+}
+
+function renderHot() {
+  const hotEssays = ESSAY_TOPICS.filter(t => t.hotRank).sort((a,b) => a.hotRank - b.hotRank)
+    .filter(t => !hotOnlyUnlearned || !state.learnedHot.includes(t.id));
+
+  return `
+    <div class="bg-gradient-to-r from-orange-500 to-rose-600 text-white rounded-2xl p-6 shadow-lg flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h2 class="text-2xl font-extrabold">🔥 ĐỀ TỦ – NHỮNG CÂU CẦN ƯU TIÊN ÔN</h2>
+        <p class="text-orange-100 text-sm mt-1">Xếp hạng ưu tiên từ Cao đến Thấp dựa trên Giáo trình KTTMDC và Slide câu hỏi ôn tập của Bộ môn QLKT – TMU.</p>
+      </div>
+      <label class="flex items-center gap-2 bg-white/15 px-3 py-2 rounded-xl text-xs font-bold cursor-pointer">
+        <input type="checkbox" ${hotOnlyUnlearned?'checked':''} onchange="hotOnlyUnlearned=this.checked;renderPage()" />
+        <span>Chỉ xem câu chưa thuộc</span>
+      </label>
+    </div>
+
+    <div class="space-y-4">
+      ${hotEssays.map(t => {
+        const done = state.learnedHot.includes(t.id);
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="bg-orange-500 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full">Ưu tiên #${t.hotRank}</span>
+                  <span class="text-xs font-semibold text-slate-500">${t.chapter}</span>
+                </div>
+                <h3 class="font-extrabold text-navy text-base mt-1">${t.title}</h3>
+                <p class="text-xs text-slate-600 mt-0.5"><strong>Lý do ưu tiên:</strong> ${t.hotReason}</p>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="document.getElementById('hotAns${t.id}').classList.toggle('hidden')" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-navy">Ẩn/Hiện đáp án</button>
+                <button onclick="toggleLearnedHot(${t.id})" class="px-3 py-2 rounded-xl text-xs font-bold ${done?'bg-emerald-600 text-white':'bg-blue-600 text-white hover:bg-blue-700'}">${done?'✅ Đã thuộc':'Đánh dấu đã học'}</button>
+              </div>
+            </div>
+            <div id="hotAns${t.id}" class="hidden p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed space-y-2">
+              <div><strong>Bài mẫu chuẩn:</strong> ${t.sample}</div>
+              <div><strong>Dẫn chứng VN:</strong> ${t.vietnam}</div>
+            </div>
+          </div>
+        `;
+      }).join('') || '<div class="bg-white p-8 rounded-2xl text-center text-emerald-700 font-bold">Chúc mừng! Bạn đã học thuộc toàn bộ các câu Đề tủ!</div>'}
+    </div>
+  `;
+}
+
+function toggleLearnedHot(id) {
+  if (state.learnedHot.includes(id)) state.learnedHot = state.learnedHot.filter(x => x !== id);
+  else state.learnedHot.push(id);
+  saveState();
+  renderPage();
+}
+
+function renderPredict() {
+  const badge = lvl => lvl==='high' ? 'bg-rose-100 text-rose-700' : lvl==='medium' ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-700';
+  const label = lvl => lvl==='high' ? 'Rất đáng chú ý' : lvl==='medium' ? 'Có khả năng xuất hiện' : 'Kiến thức bổ trợ';
+  return `
+    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900">
+      <strong>Lưu ý minh bạch:</strong> Các mục dưới đây là <strong>dự đoán dựa trên tài liệu giáo trình và đề cương môn học</strong>, hoàn toàn không phải đề thi thật của giảng viên.
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      ${PREDICTIONS.map(p => `
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${badge(p.level)}">${label(p.level)}</span>
+          </div>
+          <h3 class="font-extrabold text-navy text-base">${p.title}</h3>
+          <p class="text-xs text-slate-600"><strong>Lý do:</strong> ${p.reason}</p>
+          <p class="text-xs text-slate-800"><strong>Câu hỏi gợi ý:</strong> ${p.q}</p>
+          <p class="text-xs text-blue-700"><strong>Hướng triển khai:</strong> ${p.guide}</p>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderMock() {
+  if (activeMockExam) {
+    const mins = Math.floor(mockSecondsLeft / 60);
+    const secs = String(mockSecondsLeft % 60).padStart(2, '0');
+    return `
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-3 sticky top-16 z-10">
+        <div>
+          <h2 class="font-extrabold text-navy text-lg">${activeMockExam.name}</h2>
+          <p class="text-xs text-slate-500">Chế độ thi thử bấm giờ</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="bg-navy text-white font-mono font-bold px-4 py-2 rounded-xl text-sm">⏱️ ${mins}:${secs}</div>
+          <button onclick="submitMockExam()" class="bg-orange-500 hover:bg-orange-600 text-white font-bold px-4 py-2 rounded-xl text-sm">Nộp bài & Chấm</button>
+          <button onclick="clearInterval(mockTimer);activeMockExam=null;renderPage()" class="text-xs text-slate-500 hover:underline">Thoát</button>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        ${activeMockExam.mcqs.map((q, i) => `
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+            <div class="font-bold text-navy text-sm">Phần 1 – Câu ${i+1}: ${q.q}</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+              ${q.type==='mcq'
+                ? q.options.map((opt, idx) => `<button onclick="activeMockExam.ans['${q.id}']=${idx};renderPage()" class="text-left p-2.5 rounded-xl border text-xs ${activeMockExam.ans[q.id]===idx?'border-blue-600 bg-blue-50 font-bold':'border-slate-200'} ${activeMockExam.done && idx===q.ans?'border-emerald-500 bg-emerald-50':''}">${String.fromCharCode(65+idx)}. ${opt}</button>`).join('')
+                : [true,false].map(v => `<button onclick="activeMockExam.ans['${q.id}']=${v};renderPage()" class="p-2.5 rounded-xl border text-xs font-bold ${activeMockExam.ans[q.id]===v?'border-blue-600 bg-blue-50':'border-slate-200'} ${activeMockExam.done && v===q.ans?'border-emerald-500 bg-emerald-50':''}">${v?'ĐÚNG':'SAI'}</button>`).join('')}
+            </div>
+            ${activeMockExam.done ? `<div class="text-xs text-emerald-800 bg-emerald-50 p-2.5 rounded-xl"><strong>Đáp án đúng & giải thích:</strong> ${q.exp}</div>` : ''}
+          </div>
+        `).join('')}
+
+        ${activeMockExam.essays.map((t, i) => `
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+            <div class="font-bold text-navy text-sm">Phần 2 – Tự luận ${i+1}: Phân tích "${t.title}"</div>
+            <textarea rows="4" class="w-full p-3 text-xs border border-slate-200 rounded-xl" placeholder="Nháp dàn ý hoặc bài làm của bạn..."></textarea>
+            ${activeMockExam.done ? `<div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-slate-800"><strong>Đáp án chuẩn đối chiếu:</strong> ${t.sample}</div>` : ''}
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  return `
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+      <div>
+        <h2 class="text-xl font-extrabold text-navy">⏱️ Tạo đề thi thử tự động (20+ mã đề)</h2>
+        <p class="text-xs text-slate-500 mt-1">Vì chưa có cơ cấu điểm chính thức, bạn có thể tự chỉnh cấu hình đề bên dưới.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-sm">
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Loại đề</label>
+          <select id="mockType" class="w-full mt-1 p-2.5 border border-slate-200 rounded-xl">
+            <option value="mixed">Đề tổng hợp (Nhóm 1 + 2)</option>
+            <option value="g1">Chuyên sâu Nhóm 1</option>
+            <option value="g2">Chuyên sâu Nhóm 2</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Thời gian (phút)</label>
+          <input id="mockMins" type="number" value="45" min="5" max="120" class="w-full mt-1 p-2.5 border border-slate-200 rounded-xl" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Số câu Nhóm 1</label>
+          <input id="mockMcqCount" type="number" value="10" min="0" max="25" class="w-full mt-1 p-2.5 border border-slate-200 rounded-xl" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Số câu Tự luận</label>
+          <input id="mockEssayCount" type="number" value="1" min="0" max="3" class="w-full mt-1 p-2.5 border border-slate-200 rounded-xl" />
+        </div>
+      </div>
+      <button onclick="startCustomMock()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-3 rounded-xl text-sm shadow transition">Bắt đầu làm bài thi thử</button>
+    </div>
+  `;
+}
+
+function startCustomMock() {
+  const type = document.getElementById('mockType').value;
+  const mins = parseInt(document.getElementById('mockMins').value || '45', 10);
+  const mcqN = type === 'g2' ? 0 : parseInt(document.getElementById('mockMcqCount').value || '10', 10);
+  const essayN = type === 'g1' ? 0 : parseInt(document.getElementById('mockEssayCount').value || '1', 10);
+
+  const mcqs = [...GROUP1_QUESTIONS].sort(() => Math.random() - 0.5).slice(0, mcqN);
+  const essays = [...ESSAY_TOPICS].sort(() => Math.random() - 0.5).slice(0, essayN);
+  activeMockExam = { name: `Mã đề #${Math.floor(100 + Math.random()*900)}`, mcqs, essays, ans: {}, done: false };
+  mockSecondsLeft = mins * 60;
+  clearInterval(mockTimer);
+  mockTimer = setInterval(() => {
+    mockSecondsLeft--;
+    if (mockSecondsLeft <= 0) { clearInterval(mockTimer); submitMockExam(); }
+    else if (currentPage === 'mock') renderPage();
+  }, 1000);
+  renderPage();
+}
+
+function submitMockExam() {
+  clearInterval(mockTimer);
+  if (!activeMockExam) return;
+  activeMockExam.done = true;
+  let right = 0;
+  activeMockExam.mcqs.forEach(q => { if (activeMockExam.ans[q.id] === q.ans) right++; });
+  showToast(`Hoàn thành! Phần Nhóm 1 đúng ${right}/${activeMockExam.mcqs.length} câu.`, 'success');
+  renderPage();
+}
+
+function renderAssistant() {
+  const card = FLASHCARDS[flashIndex % FLASHCARDS.length];
+  return `
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-extrabold text-navy text-lg">🃏 Flashcard lật thẻ 3D</h2>
+          <span class="text-xs font-bold text-slate-500">Thẻ ${flashIndex+1}/${FLASHCARDS.length}</span>
+        </div>
+        <div class="perspective h-56 cursor-pointer" onclick="flashFlipped=!flashFlipped;renderPage()">
+          <div class="flip-card w-full h-full ${flashFlipped?'flipped':''}">
+            <div class="flip-card-inner">
+              <div class="flip-card-front bg-navy text-white text-center shadow-md">
+                <div class="text-xs text-blue-300 uppercase font-bold mb-2">Câu hỏi (Bấm để lật)</div>
+                <div class="font-bold text-base">${card.q}</div>
+              </div>
+              <div class="flip-card-back bg-blue-600 text-white text-center shadow-md">
+                <div class="text-xs text-blue-100 uppercase font-bold mb-2">Đáp án</div>
+                <div class="text-sm font-medium leading-relaxed">${card.a}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="flex justify-between gap-2">
+          <button onclick="flashFlipped=false;flashIndex=(flashIndex-1+FLASHCARDS.length)%FLASHCARDS.length;renderPage()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-navy">← Thẻ trước</button>
+          <button onclick="flashFlipped=false;flashIndex=(flashIndex+1)%FLASHCARDS.length;renderPage()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white">Thẻ tiếp →</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
+        <h2 class="font-extrabold text-navy text-lg">🌳 Sơ đồ tư duy 5 chương KTTMDC</h2>
+        <div class="space-y-2 text-xs">
+          <div class="p-3 rounded-xl bg-slate-50 border-l-4 border-navy"><strong>Chương 1:</strong> Đối tượng, phương pháp nghiên cứu KTTMDC</div>
+          <div class="p-3 rounded-xl bg-slate-50 border-l-4 border-blue-600"><strong>Chương 2:</strong> 3 góc độ tiếp cận • Chức năng chung/cụ thể/đặc thù</div>
+          <div class="p-3 rounded-xl bg-slate-50 border-l-4 border-emerald-600"><strong>Chương 3:</strong> Tác động KT – XH – MT • Luật BVMT 2020</div>
+          <div class="p-3 rounded-xl bg-slate-50 border-l-4 border-amber-500"><strong>Chương 4:</strong> TMHH • Cầu/Quỹ mua/Sức mua • Dự trữ • CPLT</div>
+          <div class="p-3 rounded-xl bg-slate-50 border-l-4 border-rose-500"><strong>Chương 5:</strong> TMDV • WTO (12/155) • GATS (4 Mode)</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderProgress() {
+  const g1Done = Object.keys(state.g1Answers).length;
+  const g1Right = Object.values(state.g1Answers).filter(a => a.correct).length;
+  const wrongQs = GROUP1_QUESTIONS.filter(q => state.g1Answers[q.id] && !state.g1Answers[q.id].correct);
+
+  return `
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <h2 class="text-xl font-extrabold text-navy">📊 Thống kê tiến độ học tập</h2>
+        <button onclick="resetProgress()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200">Đặt lại tiến độ</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><div class="text-slate-500 text-xs">Tự luận đã ôn</div><div class="text-2xl font-extrabold text-navy">${state.learnedEssays.length}/10</div></div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><div class="text-slate-500 text-xs">Trắc nghiệm & Đ/S đúng</div><div class="text-2xl font-extrabold text-emerald-600">${g1Right}/${g1Done}</div></div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><div class="text-slate-500 text-xs">Ghi chú cá nhân</div><div class="text-2xl font-extrabold text-blue-600">${state.customNotes.length}</div></div>
+      </div>
+      <div class="space-y-2">
+        <h3 class="font-bold text-navy text-sm">Các câu Nhóm 1 làm sai cần ôn lại (${wrongQs.length})</h3>
+        ${wrongQs.length ? wrongQs.map(q => `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs"><strong>${q.chapter}:</strong> ${q.q}<br/><span class="text-rose-800">→ ${q.exp}</span></div>`).join('') : '<p class="text-xs text-slate-500 italic">Tuyệt vời! Bạn chưa có câu nào làm sai.</p>'}
+      </div>
+    </div>
+  `;
+}
+
+function resetProgress() {
+  state = { ...defaultState };
+  saveState();
+  showToast('Đã đặt lại toàn bộ tiến độ!', 'info');
+  renderPage();
+}
+
+/* =========================================================================
+   7. GLOBAL SEARCH
+   ========================================================================= */
+const searchInput = document.getElementById('globalSearch');
+const searchResults = document.getElementById('searchResults');
+searchInput.addEventListener('input', () => {
+  const kw = searchInput.value.trim().toLowerCase();
+  if (!kw) { searchResults.classList.add('hidden'); return; }
+  const hits = [];
+  ESSAY_TOPICS.forEach(t => {
+    if (t.title.toLowerCase().includes(kw) || t.concept.toLowerCase().includes(kw))
+      hits.push({ label: `[Tự luận ${t.id}] ${t.title}`, act: () => { activeEssayId = t.id; navigate('group2'); } });
+  });
+  GROUP1_QUESTIONS.forEach(q => {
+    if (q.q.toLowerCase().includes(kw))
+      hits.push({ label: `[Nhóm 1] ${q.q}`, act: () => navigate('group1') });
+  });
+  searchResults.innerHTML = hits.slice(0, 8).map((h, i) => `<button data-hit="${i}" class="w-full text-left px-3.5 py-2.5 text-xs hover:bg-blue-50 text-slate-700">${h.label}</button>`).join('') || '<div class="px-3.5 py-3 text-xs text-slate-400">Không tìm thấy kết quả.</div>';
+  searchResults.querySelectorAll('[data-hit]').forEach(btn => {
+    btn.onclick = () => { hits[parseInt(btn.dataset.hit, 10)].act(); searchResults.classList.add('hidden'); searchInput.value = ''; };
+  });
+  searchResults.classList.remove('hidden');
+});
+
+/* INIT */
+updateHeaderProgress();
+renderPage();
+</script>
+</body>
+</html>
